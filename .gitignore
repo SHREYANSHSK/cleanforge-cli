@@ -1,0 +1,18 @@
+# Dart / Pub local cache
+.dart_tool/
+.packages
+build/
+
+# Package authors should ignore pubspec.lock
+pubspec.lock
+
+# Secrets and local environment variables
+.env
+.env.*
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

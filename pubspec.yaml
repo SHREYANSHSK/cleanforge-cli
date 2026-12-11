@@ -1,0 +1,25 @@
+name: cleanforge_cli
+description: A standalone Dart CLI that wraps the cleanforge and cleanforge_feature Mason bricks for Clean Architecture Flutter scaffolding.
+version: 0.1.0
+repository: https://github.com/SHREYANSHSK/CleanForge-bricks
+
+environment:
+  sdk: ^3.4.0
+
+dependencies:
+  args: ^2.5.0
+  cli_completion: ^0.6.0
+  mason: ^0.1.2
+  mason_logger: ^0.3.2
+  path: ^1.9.0
+  pub_updater: ^0.6.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  mason_cli: ^0.1.4
+  mocktail: ^1.0.4
+  test: ^1.25.0
+  
+
+executables:
+  cleanforge: cleanforge

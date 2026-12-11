@@ -1,0 +1,174 @@
+import 'dart:io';
+
+import 'package:cleanforge_cli/cleanforge_cli.dart';
+import 'package:mason_logger/mason_logger.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pub_updater/pub_updater.dart';
+import 'package:test/test.dart';
+
+class _MockLogger extends Mock implements Logger {}
+
+class _MockProgress extends Mock implements Progress {}
+
+class _MockPubUpdater extends Mock implements PubUpdater {}
+
+void main() {
+  group('CleanforgeCommandRunner', () {
+    late Logger logger;
+    late PubUpdater pubUpdater;
+    late CleanforgeCommandRunner runner;
+    late Directory originalCwd;
+
+    setUp(() {
+      originalCwd = Directory.current;
+      logger = _MockLogger();
+      pubUpdater = _MockPubUpdater();
+
+      when(() => logger.info(any())).thenReturn(null);
+      when(() => logger.err(any())).thenReturn(null);
+      when(() => logger.detail(any())).thenReturn(null);
+      when(() => logger.warn(any())).thenReturn(null);
+      when(() => logger.progress(any())).thenReturn(_MockProgress());
+      when(() => logger.level).thenReturn(Level.info);
+
+      when(
+        () => pubUpdater.getLatestVersion(any()),
+      ).thenAnswer((_) async => packageVersion);
+      when(
+        () => pubUpdater.isUpToDate(
+          packageName: any(named: 'packageName'),
+          currentVersion: any(named: 'currentVersion'),
+        ),
+      ).thenAnswer((_) async => true);
+
+      runner = CleanforgeCommandRunner(
+        logger: logger,
+        pubUpdater: pubUpdater,
+      );
+    });
+
+    tearDown(() {
+      Directory.current = originalCwd;
+    });
+
+    test('prints usage when --help is passed', () async {
+      final result = await runner.run(['--help']);
+      expect(result, equals(ExitCode.success.code));
+      verify(() => logger.info(any(that: contains('Usage: cleanforge'))))
+          .called(1);
+    });
+
+    test('prints version when --version is passed', () async {
+      final result = await runner.run(['--version']);
+      expect(result, equals(ExitCode.success.code));
+      verify(() => logger.info(packageVersion)).called(1);
+    });
+
+    test('prints version when -v is passed', () async {
+      final result = await runner.run(['-v']);
+      expect(result, equals(ExitCode.success.code));
+      verify(() => logger.info(packageVersion)).called(1);
+    });
+
+    test('sets logger level to verbose when --verbose is passed', () async {
+      final result = await runner.run(['--verbose', '--version']);
+      expect(result, equals(ExitCode.success.code));
+      verify(() => logger.level = Level.verbose).called(1);
+    });
+
+    test('returns usage error when create is missing project_name', () async {
+      final result = await runner.run(['create']);
+      expect(result, equals(ExitCode.usage.code));
+      verify(
+        () => logger.err(any(that: contains('Missing required argument'))),
+      ).called(1);
+    });
+
+    test('returns usage error when create has invalid project_name', () async {
+      for (final invalid in ['MyApp', 'my-app', '123app', 'my app']) {
+        final result = await runner.run(['create', invalid]);
+        expect(result, equals(ExitCode.usage.code));
+      }
+      verify(
+        () => logger.err(any(that: contains('Invalid project name'))),
+      ).called(4);
+    });
+
+    test('returns usage error when feature is missing feature_name', () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
+      try {
+        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        Directory.current = tempDir;
+
+        final result = await runner.run(['feature']);
+        expect(result, equals(ExitCode.usage.code));
+        verify(
+          () => logger.err(any(that: contains('Missing required argument'))),
+        ).called(1);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('returns usage error when feature has invalid feature_name',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
+      try {
+        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        Directory.current = tempDir;
+
+        for (final invalid in ['AuthPage', 'auth-page', '1auth']) {
+          final result = await runner.run(['feature', invalid]);
+          expect(result, equals(ExitCode.usage.code));
+        }
+        verify(
+          () => logger.err(any(that: contains('Invalid feature name'))),
+        ).called(3);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('fails fast when feature is run outside a Dart/Flutter project',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
+      try {
+        Directory.current = tempDir;
+
+        final result = await runner.run(['feature', 'auth']);
+        expect(result, equals(ExitCode.usage.code));
+        verify(
+          () => logger.err(any(that: contains('No pubspec.yaml found'))),
+        ).called(1);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('notifies when update is available and ignores pub_updater errors',
+        () async {
+      when(() => pubUpdater.getLatestVersion(any()))
+          .thenAnswer((_) async => '9.9.9');
+      when(
+        () => pubUpdater.isUpToDate(
+          packageName: any(named: 'packageName'),
+          currentVersion: any(named: 'currentVersion'),
+        ),
+      ).thenAnswer((_) async => false);
+
+      final result = await runner.run(['--help']);
+      expect(result, equals(ExitCode.success.code));
+      verify(
+        () => logger.info(any(that: contains('Update available!'))),
+      ).called(1);
+
+      when(() => pubUpdater.getLatestVersion(any()))
+          .thenThrow(Exception('offline'));
+      final offlineResult = await runner.run(['--help']);
+      expect(offlineResult, equals(ExitCode.success.code));
+    });
+  });
+}
