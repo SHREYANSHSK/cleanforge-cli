@@ -8,6 +8,7 @@ import 'package:pub_updater/pub_updater.dart';
 
 import 'commands/create_command.dart';
 import 'commands/feature_command.dart';
+import 'commands/remove_command.dart';
 import 'version.dart';
 
 /// Executable name for `cleanforge_cli`.
@@ -46,6 +47,7 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
 
     addCommand(CreateCommand(logger: _logger));
     addCommand(FeatureCommand(logger: _logger));
+    addCommand(RemoveCommand(logger: _logger));
   }
 
   final Logger _logger;

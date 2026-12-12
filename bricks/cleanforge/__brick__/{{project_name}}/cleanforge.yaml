@@ -1,0 +1,16 @@
+# CleanForge project configuration
+# Persisted by `cleanforge create` and read automatically by `cleanforge feature`.
+
+flutter_version: "{{{flutter_version}}}"
+
+architecture:
+  state: {{{state}}}          # cubit | bloc | riverpod | getx
+  router: {{{router}}}     # go_router | get_router | auto_route
+  http: {{{http}}}             # dio | http
+  serialization: {{{serialization}}}  # dart3 | freezed | json_serializable
+  local_storage: {{{local_storage}}}   # none | shared_preferences | hive_ce
+  error_handling: {{{error_handling}}} # result | fpdart
+  lean_domain: {{{lean_domain}}}
+
+ai:
+  generate_rules: {{{generate_rules}}}

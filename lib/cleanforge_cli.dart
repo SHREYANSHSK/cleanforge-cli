@@ -1,5 +1,9 @@
 export 'src/command_runner.dart';
 export 'src/commands/create_command.dart';
 export 'src/commands/feature_command.dart';
+export 'src/commands/remove_command.dart';
+export 'src/config/cleanforge_config.dart';
+export 'src/utils/flutter_sdk_manager.dart';
 export 'src/utils/validators.dart';
 export 'src/version.dart';
+export 'src/wiring/scoped_wiring.dart';

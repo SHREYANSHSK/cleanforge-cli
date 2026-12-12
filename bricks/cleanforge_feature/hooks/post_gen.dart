@@ -39,17 +39,20 @@ Future<void> run(HookContext context) async {
   final camel = featureName.camelCase;
   final pascal = featureName.pascalCase;
 
-  /// Update app_routes.dart
+  /// Update app_routes.dart with scoped markers
   final routesFile = File('lib/routes/app_routes.dart');
   if (await routesFile.exists()) {
-    var content = await routesFile.readAsString();
+    final content = await routesFile.readAsString();
     final insertPoint = content.lastIndexOf('}');
     if (insertPoint != -1) {
-      final newConst = '  static const $camel = \'/$snake\';\n';
-      content = content.substring(0, insertPoint) +
-          newConst +
-          content.substring(insertPoint);
-      await routesFile.writeAsString(content);
+      final updated = _injectScopedBlock(
+        content,
+        featureName: snake,
+        code: "  static const $camel = '/$snake';",
+        indent: '  ',
+        insertOffset: (src) => src.lastIndexOf('}'),
+      );
+      await routesFile.writeAsString(updated);
       context.logger.info('✅ Updated app_routes.dart with route: /$snake');
     } else {
       context.logger
@@ -59,32 +62,58 @@ Future<void> run(HookContext context) async {
     context.logger.warn('⚠️ app_routes.dart not found. Skipping route update.');
   }
 
-  /// Update app_pages.dart
+  /// Update app_pages.dart with scoped markers
   final pagesFile = File('lib/routes/app_pages.dart');
   if (await pagesFile.exists()) {
     var content = await pagesFile.readAsString();
-    final importBinding =
-        "import 'package:$projectName/features/$snake/presentation/bindings/${snake}_binding.dart';\n";
-    final importPage =
-        "import 'package:$projectName/features/$snake/presentation/pages/${snake}_page.dart';\n";
-    final importRoutes = content
-            .contains("import 'package:$projectName/routes/app_routes.dart';")
-        ? ''
-        : "import 'package:$projectName/routes/app_routes.dart';\n";
+    final importRoutes = "import 'package:$projectName/routes/app_routes.dart';";
+    if (!content.contains(importRoutes)) {
+      content = '$importRoutes\n$content';
+    }
 
-    content = importBinding + importPage + importRoutes + content;
+    final importBlock = '''
+import 'package:$projectName/features/$snake/presentation/bindings/${snake}_binding.dart';
+import 'package:$projectName/features/$snake/presentation/pages/${snake}_page.dart';''';
+
+    content = _injectScopedBlock(
+      content,
+      featureName: snake,
+      code: importBlock,
+      insertOffset: (_) => 0,
+      blockMatcher: (existing) => existing.contains('import '),
+    );
 
     final listStart = content.indexOf('static final pages = [');
     if (listStart != -1) {
       final listEnd = content.indexOf('];', listStart);
       if (listEnd != -1) {
-        final newPage = '''    GetPage(
+        final pageCode = '''    GetPage(
       name: AppRoutes.$camel,
       page: () => const ${pascal}Page(),
       binding: ${pascal}Binding(),
-    )\n''';
-        content =
-            '${content.substring(0, listEnd)},\n$newPage${content.substring(listEnd)}';
+    ),''';
+
+        final hasExistingPageBlock = _hasMatchingBlock(
+          content,
+          snake,
+          (existing) => existing.contains('GetPage('),
+        );
+
+        if (!hasExistingPageBlock) {
+          content = _ensureTrailingCommaBeforeListEnd(content, listStart, listEnd);
+        }
+
+        content = _injectScopedBlock(
+          content,
+          featureName: snake,
+          code: pageCode,
+          indent: '    ',
+          blockMatcher: (existing) => existing.contains('GetPage('),
+          insertOffset: (src) {
+            final start = src.indexOf('static final pages = [');
+            return src.indexOf('];', start);
+          },
+        );
         await pagesFile.writeAsString(content);
         context.logger.info('✅ Updated app_pages.dart with ${pascal}Page');
       } else {
@@ -99,19 +128,22 @@ Future<void> run(HookContext context) async {
     context.logger.warn('⚠️ app_pages.dart not found. Skipping page update.');
   }
 
-  /// ✅ Update API Endpoints file
+  /// Update API Endpoints file with scoped markers
   final apiEndpointsFile =
       File('lib/common/resources/network_resources/api_endpoints.dart');
   if (await apiEndpointsFile.exists()) {
-    var apiContent = await apiEndpointsFile.readAsString();
+    final apiContent = await apiEndpointsFile.readAsString();
     final insertPoint = apiContent.lastIndexOf('}');
     if (insertPoint != -1) {
-      final newEndpoint =
-          '  static String ${snake}DataEndPointById(id) => "/api/sample/$snake/\$id";\n';
-      apiContent = apiContent.substring(0, insertPoint) +
-          newEndpoint +
-          apiContent.substring(insertPoint);
-      await apiEndpointsFile.writeAsString(apiContent);
+      final updated = _injectScopedBlock(
+        apiContent,
+        featureName: snake,
+        code:
+            '  static String ${snake}DataEndPointById(id) => "/api/sample/$snake/\$id";',
+        indent: '  ',
+        insertOffset: (src) => src.lastIndexOf('}'),
+      );
+      await apiEndpointsFile.writeAsString(updated);
       context.logger.info(
           '✅ Added new endpoint: /api/sample/$snake in api_endpoints.dart');
     } else {
@@ -165,4 +197,74 @@ Future<void> run(HookContext context) async {
   context.logger.info('Run `flutter pub get` if needed.');
 
   showFeatureHelpMsg.showFeatureHelpMessage(context, featureName);
+}
+
+RegExp _scopedBlockRegExp(String featureName) {
+  final start = RegExp.escape('// [CLEANFORGE:$featureName:START]');
+  final end = RegExp.escape('// [CLEANFORGE:$featureName:END]');
+  return RegExp(
+    '^[ \\t]*$start[ \\t]*\\r?\\n[\\s\\S]*?^[ \\t]*$end[ \\t]*',
+    multiLine: true,
+  );
+}
+
+bool _hasMatchingBlock(
+  String content,
+  String featureName,
+  bool Function(String existingBlock) matcher,
+) {
+  for (final match in _scopedBlockRegExp(featureName).allMatches(content)) {
+    if (matcher(match.group(0)!)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+String _injectScopedBlock(
+  String content, {
+  required String featureName,
+  required String code,
+  required int Function(String src) insertOffset,
+  String indent = '',
+  bool Function(String existingBlock)? blockMatcher,
+}) {
+  final wrapped = '$indent// [CLEANFORGE:$featureName:START]\n'
+      '${code.trimRight()}\n'
+      '$indent// [CLEANFORGE:$featureName:END]';
+
+  for (final match in _scopedBlockRegExp(featureName).allMatches(content)) {
+    final existing = match.group(0)!;
+    if (blockMatcher == null || blockMatcher(existing)) {
+      return content.replaceRange(match.start, match.end, wrapped);
+    }
+  }
+
+  final offset = insertOffset(content);
+  return '${content.substring(0, offset)}$wrapped\n${content.substring(offset)}';
+}
+
+String _ensureTrailingCommaBeforeListEnd(
+  String content,
+  int listStart,
+  int listEnd,
+) {
+  // Walk backwards from listEnd skipping whitespace and `// ...` comment lines.
+  final slice = content.substring(listStart, listEnd);
+  final lines = slice.split('\n');
+  for (var i = lines.length - 1; i >= 0; i--) {
+    final withoutComment = lines[i].replaceFirst(RegExp(r'//.*$'), '').trimRight();
+    if (withoutComment.isEmpty) continue;
+    if (withoutComment.endsWith(',') || withoutComment.endsWith('[')) {
+      return content;
+    }
+    // Insert comma after the last non-comment code character on this line.
+    var offsetInSlice = 0;
+    for (var j = 0; j < i; j++) {
+      offsetInSlice += lines[j].length + 1;
+    }
+    final insertAt = listStart + offsetInSlice + withoutComment.length;
+    return '${content.substring(0, insertAt)},${content.substring(insertAt)}';
+  }
+  return content;
 }

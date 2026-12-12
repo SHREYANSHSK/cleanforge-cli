@@ -4,7 +4,8 @@ import 'package:mason/mason.dart';
 import 'src/help_message.dart' as helpMessage;
 
 Future<void> run(HookContext context) async {
-  final progress = context.logger.progress('Adding dependencies with flutter pub add');
+  final progress =
+      context.logger.progress('Adding dependencies with flutter pub add');
 
   // Determine the correct project directory
   String projectPath = '.';
@@ -26,7 +27,8 @@ Future<void> run(HookContext context) async {
       }
     } else {
       // Fallback: use project_name if provided, otherwise current directory
-      final projectName = (context.vars['project_name'] as String?)?.trim() ?? '';
+      final projectName =
+          (context.vars['project_name'] as String?)?.trim() ?? '';
       projectPath = projectName.isNotEmpty ? projectName : '.';
     }
   } catch (e) {
@@ -95,7 +97,6 @@ Future<void> run(HookContext context) async {
     context.logger.err('❌ Error adding packages: $e');
   }
 
-
   // Format all Dart files
   try {
     context.logger.info('🎨 Formatting code...');
@@ -116,23 +117,23 @@ Future<void> run(HookContext context) async {
   }
 
   // Apply dart fix
-  try {
-    context.logger.info('🔧 Applying dart fixes...');
-    final result = await Process.run(
-      'dart',
-      ['fix', '--apply'],
-      runInShell: true,
-      workingDirectory: projectDir.path,
-    );
+  // try {
+  //   context.logger.info('🔧 Applying dart fixes...');
+  //   final result = await Process.run(
+  //     'dart',
+  //     ['fix', '--apply'],
+  //     runInShell: true,
+  //     workingDirectory: projectDir.path,
+  //   );
 
-    if (result.exitCode == 0) {
-      context.logger.success('✅ Dart fixes applied successfully');
-    } else {
-      context.logger.warn('⚠️ dart fix exited with code ${result.exitCode}');
-    }
-  } catch (e) {
-    context.logger.warn('⚠️ dart fix failed: $e');
-  }
+  //   if (result.exitCode == 0) {
+  //     context.logger.success('✅ Dart fixes applied successfully');
+  //   } else {
+  //     context.logger.warn('⚠️ dart fix exited with code ${result.exitCode}');
+  //   }
+  // } catch (e) {
+  //   context.logger.warn('⚠️ dart fix failed: $e');
+  // }
 
   progress.complete('✅ Dependencies addition process completed');
 

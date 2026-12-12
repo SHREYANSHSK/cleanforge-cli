@@ -1,98 +1,44 @@
-# CleanForge Bricks 🏗️
+# cleanforge Brick
 
-A collection of Mason bricks for generating Flutter applications using Clean Architecture with GetX state management.
+Mason brick for scaffolding a Clean Architecture Flutter project with persisted `cleanforge.yaml` configuration, optional `.fvmrc` Flutter SDK pinning, and mapped Dart SDK constraints.
 
-[![Powered by Mason](https://img.shields.io/badge/Powered%20by-Mason-blue.svg)](https://github.com/felangel/mason)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+## Features
 
-## Overview 📝
+- Generates Clean Architecture base structure (`lib/app/`, `lib/common/`, `lib/features/`, `lib/routes/`).
+- Emits `cleanforge.yaml` in the project root with persisted architecture settings.
+- Emits `.fvmrc` when `flutter_version != system` and resolves `fvm flutter` when the pinned version is cached locally.
+- Maps `dart_sdk_constraint` in `pubspec.yaml` (`3.50.2` → `^3.14.0`, `3.47.9` → `^3.13.0`, `3.44.9` → `^3.12.0`, `system` → `^3.12.0`).
 
-CleanForge Bricks provides a robust toolkit for scaffolding Flutter applications with Clean Architecture principles. It includes:
+## Key Variables
 
-- 🏢 **Project Generation**: Complete project structure with Clean Architecture
-- ⚡ **Feature Generation**: Rapid feature development with full layer compliance
-- 🎯 **GetX Integration**: Built-in GetX state management
-- 🔧 **Customizable**: Extensive hooks for customization
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `mode` | `new_project` or `existing_project` | `new_project` |
+| `project_name` | Target directory / project name (`snake_case`) | `""` |
+| `package_name` | Package name for imports (auto-detected if empty) | `""` |
+| `org` | Organization identifier | `com.example` |
+| `description` | Project description | `A new Flutter project using Clean Architecture` |
+| `flutter_version` | Pinned Flutter SDK (`3.50.2`, `3.47.9`, `3.44.9`, `system`) | `3.50.2` |
+| `dart_sdk_constraint` | Dart SDK constraint written to `pubspec.yaml` | `^3.14.0` |
+| `state` / `state_management` | `cubit`, `bloc`, `riverpod`, or `getx` | `cubit` / `getx` |
+| `router` | `go_router`, `get_router`, or `auto_route` | `go_router` |
+| `http` | `dio` or `http` | `dio` |
+| `serialization` | `dart3`, `freezed`, or `json_serializable` | `dart3` |
+| `local_storage` | `none`, `shared_preferences`, or `hive_ce` | `none` |
+| `error_handling` | `result` or `fpdart` | `result` |
+| `lean_domain` | Omit domain UseCase classes | `false` |
+| `generate_rules` | Generate AI assistant rules | `true` |
 
-## Installation 💻
+## Usage
 
-```bash
-# Install Mason CLI globally
-dart pub global activate mason_cli
-
-# Add bricks to your project
-mason add cleanforge
-mason add cleanforge_feature
-```
-
-## Usage 🚀
-
-### Creating a New Project
-
-```bash
-mason make cleanforge --project_name my_awesome_app
-```
-
-### Generating a Feature
+Recommended via `cleanforge_cli`:
 
 ```bash
-mason make cleanforge_feature --feat authentication
+cleanforge create my_app --preset production --flutter-version 3.50.2 --no-interactive
 ```
 
-## Project Structure 📁
+Or standalone via Mason:
 
+```bash
+mason make cleanforge --project_name my_app
 ```
-lib/
-├── app/                # App configuration
-├── common/            # Shared code
-│   ├── core/         # Core utilities
-│   ├── resources/    # App resources
-│   └── widgets/      # Shared widgets
-├── features/         # Feature modules
-└── routes/           # Navigation
-```
-
-## Features ✨
-
-- 🏛️ **Clean Architecture** compliance
-- 📦 **Feature-first** organization
-- 🔄 **GetX** state management
-- 🎨 **Presentation Layer** scaffolding
-- 🔧 **Domain Layer** setup
-- 💾 **Data Layer** generation
-- 🧪 **Test Templates**
-- 📱 **Screen Templates**
-
-## Documentation 📚
-
-- [Feature Guide](docs/FEATURE_GUIDE.md)
-- [Hooks Guide](docs/HOOKS_GUIDE.md)
-- [Architecture Guide](docs/ARCHITECTURE_GUIDE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Medium Doc](https://medium.com/@khandelwal.shreyansh.sk/getting-started-with-cleanforge-bricks-flutter-clean-architecture-made-easy-30aa57e27abb)
-
-## Contributing 🤝
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-Please read our [Contributing Guide](.github/CONTRIBUTING.md) for details.
-
-## License 📄
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments 🙏
-
-- [Mason](https://github.com/felangel/mason)
-- [GetX](https://github.com/jonataslaw/getx)
-- [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
-
-## Support ❤️
-
-If you find this project helpful, please consider giving it a ⭐️!
-
-For issues and feature requests, please create a new [issue](https://github.com/yourusername/cleanforge_bricks/issues).

@@ -17,6 +17,6 @@ class AppPages {
     GetPage(
       name: AppRoutes.pageNotFound,
       page: () => const PageNotFound(),
-    )
+    ),
   ];
 }

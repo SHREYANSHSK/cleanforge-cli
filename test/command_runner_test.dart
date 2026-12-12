@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:args/command_runner.dart';
 import 'package:cleanforge_cli/cleanforge_cli.dart';
 import 'package:mason_logger/mason_logger.dart';
 import 'package:mocktail/mocktail.dart';
@@ -170,5 +171,206 @@ void main() {
       final offlineResult = await runner.run(['--help']);
       expect(offlineResult, equals(ExitCode.success.code));
     });
+
+    test('remove fails when run outside a Dart/Flutter project', () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
+      try {
+        Directory.current = tempDir;
+        final result = await runner.run(['remove', 'orders', '--force']);
+        expect(result, equals(ExitCode.usage.code));
+        verify(
+          () => logger.err(any(that: contains('No pubspec.yaml found'))),
+        ).called(1);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('remove fails when feature_name is missing or does not exist',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
+      try {
+        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        Directory.current = tempDir;
+
+        final missingArg = await runner.run(['remove']);
+        expect(missingArg, equals(ExitCode.usage.code));
+
+        final missingFeat = await runner.run(['remove', 'orders', '--force']);
+        expect(missingFeat, equals(ExitCode.usage.code));
+        verify(
+          () => logger.err(any(that: contains('not found'))),
+        ).called(1);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('remove asks confirmation unless --force is passed and cancels on no',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
+      try {
+        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        final featDir = Directory('${tempDir.path}/lib/features/orders')
+          ..createSync(recursive: true);
+        Directory.current = tempDir;
+
+        when(() => logger.confirm(any())).thenReturn(false);
+
+        final result = await runner.run(['remove', 'orders']);
+        expect(result, equals(ExitCode.success.code));
+        expect(featDir.existsSync(), isTrue);
+        verify(
+          () => logger.confirm(
+            'Remove feature orders and strip its DI/route wiring?',
+          ),
+        ).called(1);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('FlutterSdkManager maps Flutter versions to Dart SDK constraints', () {
+      expect(FlutterSdkManager.dartSdkConstraintFor('3.50.2'), equals('^3.14.0'));
+      expect(FlutterSdkManager.dartSdkConstraintFor('3.47.9'), equals('^3.13.0'));
+      expect(FlutterSdkManager.dartSdkConstraintFor('3.44.9'), equals('^3.12.0'));
+      expect(FlutterSdkManager.dartSdkConstraintFor('system'), equals('^3.12.0'));
+    });
+
+    test('CreateCommand emits warning when get_router is paired with cubit',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_warn_');
+      try {
+        Directory.current = tempDir;
+        // Pre-create project dir so hook skips `flutter create`
+        Directory('${tempDir.path}/warn_app').createSync();
+
+        final createCmd = CreateCommand(
+          logger: logger,
+          isInteractiveTerminal: () => false,
+          fvmChecker: () async => false,
+        );
+        final localRunner = CleanforgeCommandRunner(
+          logger: logger,
+          pubUpdater: pubUpdater,
+        );
+        expect(createCmd.name, equals('create'));
+
+        final exitCode = await localRunner.run([
+          'create',
+          'warn_app',
+          '--state',
+          'cubit',
+          '--router',
+          'get_router',
+          '--no-interactive',
+        ]);
+        expect(exitCode, equals(ExitCode.success.code));
+        verify(
+          () => logger.warn(
+            any(that: contains('get_router')),
+          ),
+        ).called(1);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('CreateCommand interactive wizard prompts all 8 questions sequentially',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_wiz_');
+      try {
+        Directory.current = tempDir;
+        Directory('${tempDir.path}/wiz_app').createSync();
+
+        when(
+          () => logger.chooseOne<String>(
+            'Flutter SDK version:',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('3.47.9');
+        when(
+          () => logger.chooseOne<String>(
+            'State management:',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('bloc');
+        when(
+          () => logger.chooseOne<String>(
+            'Routing:',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('auto_route');
+        when(
+          () => logger.chooseOne<String>(
+            'HTTP client:',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('http');
+        when(
+          () => logger.chooseOne<String>(
+            'Serialization:',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('freezed');
+        when(
+          () => logger.chooseOne<String>(
+            'Local storage:',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('hive_ce');
+        when(
+          () => logger.chooseOne<String>(
+            'Error handling:',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('fpdart');
+        when(
+          () => logger.confirm(
+            'Use lean domain layer without UseCase classes?',
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn(true);
+
+        final wizardCmd = CreateCommand(
+          logger: logger,
+          isInteractiveTerminal: () => true,
+          fvmChecker: () async => true,
+        );
+        final customRunner = CommandRunner<int>('cleanforge', 'test')
+          ..addCommand(wizardCmd);
+        final exitCode = await customRunner.run(['create', 'wiz_app']);
+        expect(exitCode, equals(ExitCode.success.code));
+
+        verify(() => logger.info(any(that: contains('fvm flutter is active'))))
+            .called(1);
+
+        final config = CleanforgeConfig.fromYamlFile(
+          File('${tempDir.path}/wiz_app/cleanforge.yaml'),
+        );
+        expect(config.flutterVersion, equals('3.47.9'));
+        expect(config.state, equals('bloc'));
+        expect(config.router, equals('auto_route'));
+        expect(config.http, equals('http'));
+        expect(config.serialization, equals('freezed'));
+        expect(config.localStorage, equals('hive_ce'));
+        expect(config.errorHandling, equals('fpdart'));
+        expect(config.leanDomain, isTrue);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    }, timeout: const Timeout(Duration(minutes: 2)));
   });
 }

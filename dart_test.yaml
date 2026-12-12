@@ -1,0 +1,3 @@
+# Tests mutate process-wide Directory.current when simulating CLI invocations
+# in temporary project directories; serialize suite execution to avoid races.
+concurrency: 1

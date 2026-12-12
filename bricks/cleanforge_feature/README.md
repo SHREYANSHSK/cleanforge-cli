@@ -1,99 +1,38 @@
-# CleanForge Bricks 🏗️
+# cleanforge_feature Brick
 
-A collection of Mason bricks for generating Flutter applications using Clean Architecture with GetX state management.
+Mason brick for scaffolding a Clean Architecture feature module (`data/`, `domain/`, `presentation/`) with reversible, feature-scoped auto-wiring.
 
-[![Powered by Mason](https://img.shields.io/badge/Powered%20by-Mason-blue.svg)](https://github.com/felangel/mason)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+## Features
 
-## Overview 📝
+- Generates `data/` (datasources, models, repository impl), `domain/` (entities, repository interface, usecases), and `presentation/` (bindings, controllers, pages, states, widgets) under `lib/features/<feat>/`.
+- Resolves `project_name` and `state_management` from `vars`, `.cleanforge/config.json`, or `pubspec.yaml`.
+- Idempotently auto-wires routes, imports, bindings, and API endpoints wrapped in scoped markers for safe rollback via `cleanforge remove <feature_name>`:
+  - `lib/routes/app_routes.dart`
+  - `lib/routes/app_pages.dart`
+  - `lib/common/resources/network_resources/api_endpoints.dart`
 
-CleanForge Bricks provides a robust toolkit for scaffolding Flutter applications with Clean Architecture principles. It includes:
+```dart
+// [CLEANFORGE:<feature_name>:START]
+...
+// [CLEANFORGE:<feature_name>:END]
+```
 
-- 🏢 **Project Generation**: Complete project structure with Clean Architecture
-- ⚡ **Feature Generation**: Rapid feature development with full layer compliance
-- 🎯 **GetX Integration**: Built-in GetX state management
-- 🔧 **Customizable**: Extensive hooks for customization
+## Variables
 
-## Installation 💻
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `feat` | Feature name in `snake_case` (e.g. `orders`) | `new_feature` |
+
+## Usage
+
+Recommended via `cleanforge_cli` (reads `cleanforge.yaml` automatically):
 
 ```bash
-# Install Mason CLI globally
-dart pub global activate mason_cli
-
-# Add bricks to your project
-mason add cleanforge
-mason add cleanforge_feature
+cleanforge feature orders
 ```
 
-## Usage 🚀
-
-### Creating a New Project
+Or standalone via Mason:
 
 ```bash
-mason make cleanforge --project_name my_awesome_app
+mason make cleanforge_feature --feat orders
 ```
-
-### Generating a Feature
-
-```bash
-mason make cleanforge_feature --feat authentication
-```
-
-## Project Structure 📁
-
-```
-lib/
-├── app/                # App configuration
-├── common/            # Shared code
-│   ├── core/         # Core utilities
-│   ├── resources/    # App resources
-│   └── widgets/      # Shared widgets
-├── features/         # Feature modules
-└── routes/           # Navigation
-```
-
-## Features ✨
-
-- 🏛️ **Clean Architecture** compliance
-- 📦 **Feature-first** organization
-- 🔄 **GetX** state management
-- 🎨 **Presentation Layer** scaffolding
-- 🔧 **Domain Layer** setup
-- 💾 **Data Layer** generation
-- 🧪 **Test Templates**
-- 📱 **Screen Templates**
-
-## Documentation 📚
-
-- [Feature Guide](docs/FEATURE_GUIDE.md)
-- [Hooks Guide](docs/HOOKS_GUIDE.md)
-- [Architecture Guide](docs/ARCHITECTURE_GUIDE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Medium Doc](https://medium.com/@khandelwal.shreyansh.sk/getting-started-with-cleanforge-bricks-flutter-clean-architecture-made-easy-30aa57e27abb)
-
-
-## Contributing 🤝
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-Please read our [Contributing Guide](.github/CONTRIBUTING.md) for details.
-
-## License 📄
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments 🙏
-
-- [Mason](https://github.com/felangel/mason)
-- [GetX](https://github.com/jonataslaw/getx)
-- [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
-
-## Support ❤️
-
-If you find this project helpful, please consider giving it a ⭐️!
-
-For issues and feature requests, please create a new [issue](https://github.com/yourusername/cleanforge_bricks/issues).

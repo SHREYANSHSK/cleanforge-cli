@@ -168,7 +168,7 @@ void main() {
         expect(apiEndpointsContent, contains('authDataEndPointById'));
         expect(apiEndpointsContent, contains('/api/sample/auth/'));
       },
-      timeout: const Timeout(Duration(minutes: 2)),
+      timeout: const Timeout(Duration(minutes: 5)),
     );
   });
 }

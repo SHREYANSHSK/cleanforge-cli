@@ -18,7 +18,6 @@ vars:
     default: new_project
     prompt: Is this a new project or existing project?
 
-
   # Dont set the default to some value until logic changed in hooks, let it be empty if you dont know what you are doing
   project_name:
     type: string
@@ -26,14 +25,12 @@ vars:
     prompt: "Enter your project name (press Enter to use current directory for existing project):"
     default: ""
 
-
   # Dont set the default to some value until logic changed in hooks, let it be empty if you dont know what you are doing
   package_name:
     type: string
     description: Package name for imports (auto-detected)
     default: ""
     prompt: "Enter your package name (press Enter for auto detection):"
-
 
   org:
     type: string
@@ -51,6 +48,59 @@ vars:
     type: enum
     description: Choose state management
     values:
+      - cubit
+      - bloc
+      - riverpod
       - getx
     default: getx
     prompt: "Choose state management:"
+
+  flutter_version:
+    type: string
+    description: Pinned Flutter SDK version or system
+    default: "3.50.2"
+
+  dart_sdk_constraint:
+    type: string
+    description: Dart SDK version constraint for pubspec.yaml
+    default: "^3.14.0"
+
+  state:
+    type: string
+    description: State management library
+    default: cubit
+
+  router:
+    type: string
+    description: Routing library
+    default: go_router
+
+  http:
+    type: string
+    description: HTTP client library
+    default: dio
+
+  serialization:
+    type: string
+    description: Data serialization strategy
+    default: dart3
+
+  local_storage:
+    type: string
+    description: Local storage backend
+    default: none
+
+  error_handling:
+    type: string
+    description: Error handling strategy
+    default: result
+
+  lean_domain:
+    type: boolean
+    description: Omit domain UseCase classes
+    default: false
+
+  generate_rules:
+    type: boolean
+    description: Generate AI rules
+    default: true
