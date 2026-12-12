@@ -1,17 +1,17 @@
-
 import 'dart:ui';
+
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
 class AppSizes {
   // Screen dimensions
-  static Size designSize =  Size(360, 690);
-  static double getScreenWidth() => Get.width;
-  static double getScreenHeight() => Get.height;
+  static Size designSize = Size(360, 690);
+  static double getScreenWidth() => ScreenUtil().screenWidth;
+  static double getScreenHeight() => ScreenUtil().screenHeight;
 
   // Responsive helpers
   static bool isMobile(double screenWidth) => screenWidth < 768;
-  static bool isTablet(double screenWidth) => screenWidth >= 768 && screenWidth < 1024;
+  static bool isTablet(double screenWidth) =>
+      screenWidth >= 768 && screenWidth < 1024;
   static bool isLargeScreen(double screenWidth) => screenWidth >= 1024;
 
   /// Font sizes
@@ -337,7 +337,6 @@ class AppSizes {
   static final double h843 = 843.h;
   static final double h1373 = 1373.h;
 
-
   /// Widths
   static final double w1 = 1.w;
   static final double w2 = 2.w;
@@ -571,7 +570,6 @@ class AppSizes {
   static final double r50 = 50.r;
   static final double r80 = 80.r;
 
-
   /// Values
   static double get v1 => w1;
   static double get v2 => w2;
@@ -774,5 +772,4 @@ class AppSizes {
   static double get v198 => w198;
   static double get v199 => w199;
   static double get v200 => w200;
-
 }

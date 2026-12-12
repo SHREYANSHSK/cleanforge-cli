@@ -115,11 +115,19 @@ void main() {
               .existsSync(),
           isTrue,
         );
+        expect(
+          File(p.join(ordersFeatureDir.path, 'presentation', 'cubit', 'orders_cubit.dart'))
+              .existsSync(),
+          isTrue,
+        );
 
         final routesFile =
             File(p.join(projectDir.path, 'lib', 'routes', 'app_routes.dart'));
-        final pagesFile =
-            File(p.join(projectDir.path, 'lib', 'routes', 'app_pages.dart'));
+        final routerFile =
+            File(p.join(projectDir.path, 'lib', 'routes', 'app_router.dart'));
+        final slFile = File(
+          p.join(projectDir.path, 'lib', 'app', 'di', 'service_locator.dart'),
+        );
         final endpointsFile = File(
           p.join(
             projectDir.path,
@@ -131,7 +139,7 @@ void main() {
           ),
         );
 
-        for (final file in [routesFile, pagesFile, endpointsFile]) {
+        for (final file in [routesFile, routerFile, slFile, endpointsFile]) {
           final content = file.readAsStringSync();
           expect(
             content,
@@ -157,11 +165,15 @@ void main() {
         expect(strippedRoutes, isNot(contains('/orders')));
         expect(strippedRoutes, contains("static const home = '/home';"));
 
-        final strippedPages = pagesFile.readAsStringSync();
-        expect(strippedPages, isNot(contains('CLEANFORGE:orders')));
-        expect(strippedPages, isNot(contains('OrdersPage')));
-        expect(strippedPages, isNot(contains('OrdersBinding')));
-        expect(strippedPages, contains('HomePage()'));
+        final strippedRouter = routerFile.readAsStringSync();
+        expect(strippedRouter, isNot(contains('CLEANFORGE:orders')));
+        expect(strippedRouter, isNot(contains('OrdersPage')));
+        expect(strippedRouter, contains('HomePage()'));
+
+        final strippedSl = slFile.readAsStringSync();
+        expect(strippedSl, isNot(contains('CLEANFORGE:orders')));
+        expect(strippedSl, isNot(contains('OrdersCubit')));
+        expect(strippedSl, contains('HomeCubit'));
 
         final strippedEndpoints = endpointsFile.readAsStringSync();
         expect(strippedEndpoints, isNot(contains('CLEANFORGE:orders')));

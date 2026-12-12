@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 class Validators {
   Validators._();
 
@@ -77,7 +75,7 @@ class Validators {
 
   /// Validates that a token field is not empty.
   static String? validateToken(String? value) {
-    if (value == "") {
+    if (value == null || value.isEmpty) {
       return "Token cannot be empty";
     }
     return null;
@@ -88,9 +86,9 @@ class Validators {
     if (value == null || value.isEmpty) {
       return "Email is required";
     }
-    if (!value.isEmail) {
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
       return "Enter a valid email address";
     }
     return null;
   }
-  }
+}

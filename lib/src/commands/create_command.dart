@@ -52,6 +52,11 @@ class CreateCommand extends Command<int> {
         defaultsTo: 'A new Flutter project using Clean Architecture',
       )
       ..addOption(
+        'platforms',
+        help: 'Comma-separated target platforms for the Flutter project.',
+        defaultsTo: 'ios,android',
+      )
+      ..addOption(
         'preset',
         abbr: 'p',
         help: 'Architecture preset shortcut.',
@@ -110,6 +115,12 @@ class CreateCommand extends Command<int> {
         defaultsTo: true,
         help: 'Run interactive setup wizard when --preset is omitted.',
       )
+      ..addFlag(
+        'yes',
+        abbr: 'y',
+        negatable: false,
+        help: 'Override an existing project folder without prompting.',
+      )
       ..addOption(
         'on-conflict',
         help: 'File conflict resolution strategy.',
@@ -138,7 +149,7 @@ class CreateCommand extends Command<int> {
       usageException('Missing required argument: <project_name>.');
     }
 
-    final projectName = results.rest.first.trim();
+    var projectName = results.rest.first.trim();
     if (!isValidPackageName(projectName)) {
       _logger.err(
         'Invalid project name "$projectName". '
@@ -149,12 +160,29 @@ class CreateCommand extends Command<int> {
     }
 
     final mode = results['mode'] as String;
+    final platforms = _resolvePlatforms(results);
+    if (platforms == null) return ExitCode.usage.code;
+    if (mode == 'new_project' &&
+        results['yes'] != true &&
+        Directory(p.join(Directory.current.path, projectName)).existsSync()) {
+      if (!_isInteractiveTerminal()) {
+        _logger.err(
+          'Project folder "$projectName" already exists. '
+          'Use --yes to explicitly override it, or run this command in an '
+          'interactive terminal to choose another name.',
+        );
+        return ExitCode.usage.code;
+      }
+      final resolvedName = await _resolveAvailableProjectName(projectName);
+      if (resolvedName == null) return ExitCode.success.code;
+      projectName = resolvedName;
+    }
+
     final packageName = results['package-name'] as String;
     final org = results['org'] as String;
     final projectDescription = results['description'] as String;
 
-    var config = _resolveConfig(results);
-    _warnOnSuboptimalStack(config);
+    final config = _resolveConfig(results);
 
     await FlutterSdkManager.resolveExecutionMode(
       config.flutterVersion,
@@ -178,6 +206,7 @@ class CreateCommand extends Command<int> {
       var vars = <String, dynamic>{
         'mode': mode,
         'project_name': projectName,
+        'platforms': platforms.join(','),
         'package_name': packageName,
         'org': org,
         'description': projectDescription,
@@ -222,6 +251,84 @@ class CreateCommand extends Command<int> {
     }
   }
 
+  static const _allowedPlatforms = [
+    'ios',
+    'android',
+    'web',
+    'macos',
+    'windows',
+    'linux',
+  ];
+
+  List<String>? _resolvePlatforms(ArgResults results) {
+    if (results.wasParsed('platforms')) {
+      return _parsePlatforms(results['platforms'] as String);
+    }
+
+    if (results['interactive'] == true && _isInteractiveTerminal()) {
+      final selection = _logger.chooseAny<String>(
+        'Choose target platforms (press space to select and enter to confirm):',
+        choices: _allowedPlatforms,
+        defaultValues: const ['ios', 'android'],
+      );
+      return _parsePlatforms(selection.join(','));
+    }
+
+    return _parsePlatforms(results['platforms'] as String);
+  }
+
+  List<String>? _parsePlatforms(String value) {
+    final platforms = value
+        .split(',')
+        .map((platform) => platform.trim().toLowerCase())
+        .where((platform) => platform.isNotEmpty)
+        .toSet()
+        .toList();
+    final invalid = platforms
+        .where((platform) => !_allowedPlatforms.contains(platform))
+        .toList();
+    if (platforms.isEmpty || invalid.isNotEmpty) {
+      _logger.err(
+        'Invalid platforms "$value". Choose one or more of: '
+        '${_allowedPlatforms.join(', ')}.',
+      );
+      return null;
+    }
+    return platforms;
+  }
+
+  Future<String?> _resolveAvailableProjectName(String projectName) async {
+    while (
+        Directory(p.join(Directory.current.path, projectName)).existsSync()) {
+      final action = _logger.chooseOne<String>(
+        'Project folder "$projectName" already exists. What would you like to do?',
+        choices: const [
+          'continue and override',
+          'change project name',
+          'cancel',
+        ],
+        defaultValue: 'change project name',
+      );
+      if (action == 'cancel') return null;
+      if (action == 'continue and override') return projectName;
+
+      while (true) {
+        final newName =
+            _logger.prompt('Enter a different project name:').trim();
+        if (!isValidPackageName(newName)) {
+          _logger.err(
+            'Invalid project name "$newName". Use lowercase letters, '
+            'numbers, and underscores, starting with a letter.',
+          );
+          continue;
+        }
+        projectName = newName;
+        break;
+      }
+    }
+    return projectName;
+  }
+
   CleanforgeConfig _resolveConfig(ArgResults results) {
     final preset = results['preset'] as String?;
     final flutterVersionOpt = results['flutter-version'] as String?;
@@ -259,8 +366,7 @@ class CreateCommand extends Command<int> {
       serialization: results['serialization'] as String?,
       localStorage: results['local-storage'] as String?,
       errorHandling: results['error-handling'] as String?,
-      leanDomain:
-          results.wasParsed('lean') ? results['lean'] as bool : null,
+      leanDomain: results.wasParsed('lean') ? results['lean'] as bool : null,
     );
   }
 
@@ -323,18 +429,5 @@ class CreateCommand extends Command<int> {
       errorHandling: errorHandling,
       leanDomain: leanDomain,
     );
-  }
-
-  void _warnOnSuboptimalStack(CleanforgeConfig config) {
-    if (config.router == 'get_router' &&
-        (config.state == 'cubit' ||
-            config.state == 'bloc' ||
-            config.state == 'riverpod')) {
-      _logger.warn(
-        'Stack compatibility warning: pairing "get_router" with '
-        '"${config.state}" pulls in the full "get" package. '
-        'Consider using "go_router" or "auto_route" instead.',
-      );
-    }
   }
 }

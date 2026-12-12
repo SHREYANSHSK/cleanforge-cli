@@ -1,142 +1,250 @@
-import 'dart:io';
 import 'dart:convert';
+import 'dart:io';
 import 'package:mason/mason.dart';
 import 'src/help_message.dart' as helpMessage;
 
 Future<void> run(HookContext context) async {
   final progress =
-      context.logger.progress('Adding dependencies with flutter pub add');
+      context.logger.progress('Finalizing CleanForge project setup');
 
-  // Determine the correct project directory
-  String projectPath = '.';
-
-  try {
-    // Try to read from .cleanforge/config.json
-    final configFile = File('.cleanforge/config.json');
-    if (await configFile.exists()) {
-      final configContent = await configFile.readAsString();
-      final config = jsonDecode(configContent) as Map<String, dynamic>;
-      final mode = context.vars['mode'] as String?;
-
-      if (mode == 'new_project') {
-        // For new projects, use the project_name from config
-        projectPath = config['project_name'] as String? ?? '.';
-      } else {
-        // For existing projects, use current directory
-        projectPath = '.';
-      }
-    } else {
-      // Fallback: use project_name if provided, otherwise current directory
-      final projectName =
-          (context.vars['project_name'] as String?)?.trim() ?? '';
-      projectPath = projectName.isNotEmpty ? projectName : '.';
-    }
-  } catch (e) {
-    context.logger.warn('Could not read config, using current directory: $e');
-    projectPath = '.';
-  }
-
+  final projectPath = await _resolveProjectPath(context);
   final projectDir = Directory(projectPath);
-  context.logger.info('Running in directory: ${projectDir.absolute.path}');
+  final libPath = '${projectDir.path}/lib';
 
-  // Check if flutter command is available
-  try {
-    final flutterCheck = await Process.run(
-      'flutter',
-      ['--version'],
-      workingDirectory: projectDir.path,
-      runInShell: true,
-    );
+  final state = (context.vars['state'] as String?)?.trim() ?? 'cubit';
+  final router = (context.vars['router'] as String?)?.trim() ?? 'go_router';
+  final http = (context.vars['http'] as String?)?.trim() ?? 'dio';
+  final localStorage =
+      (context.vars['local_storage'] as String?)?.trim() ?? 'none';
+  final errorHandling =
+      (context.vars['error_handling'] as String?)?.trim() ?? 'result';
+  final leanDomain = context.vars['lean_domain'] as bool? ?? false;
+  final usesBuildRunner = context.vars['uses_build_runner'] as bool? ?? false;
 
-    if (flutterCheck.exitCode == 0) {
-      context.logger.info('✅ Flutter detected successfully');
-    } else {
-      context.logger
-          .warn('⚠️ Flutter version check failed: ${flutterCheck.stderr}');
-      context.logger.info('Ensure `flutter` is in your system PATH.');
-    }
-  } catch (e) {
-    context.logger.warn('⚠️ Error checking Flutter: $e');
-    context.logger.info(
-        'Continuing with package addition despite Flutter version check failure.');
-    context.logger.info('Ensure `flutter` is in your system PATH.');
+  // 1. Select presentation_<state> -> presentation and remove unused ones.
+  await _selectPresentationFolder(
+    '$libPath/features/home',
+    selectedState: state,
+  );
+
+  // 2. Clean up unused DI files.
+  final isBlocFamily = state == 'cubit' || state == 'bloc';
+  if (!isBlocFamily) {
+    await _deleteFileIfExists('$libPath/app/di/service_locator.dart');
+  }
+  if (state != 'riverpod') {
+    await _deleteFileIfExists('$libPath/app/di/core_providers.dart');
+  }
+  if (state != 'getx') {
+    await _deleteFileIfExists('$libPath/app/di/app_binding.dart');
   }
 
-  // List of packages to add
-  final packages = [
-    'get',
-    'dio',
-    'logger',
-    'dartz',
-    'toastification',
-    'intl',
-    'url_launcher',
-    'flutter_dotenv',
-    'flutter_screenutil',
-    'google_fonts',
-    'connectivity_plus',
-    'get_storage',
-  ];
+  // 3. Select router file (app_router_go.dart or app_router_auto.dart -> app_router.dart).
+  if (router == 'go_router') {
+    await _renameFileIfExists(
+      '$libPath/routes/app_router_go.dart',
+      '$libPath/routes/app_router.dart',
+    );
+    await _deleteFileIfExists('$libPath/routes/app_router_auto.dart');
+  } else {
+    await _renameFileIfExists(
+      '$libPath/routes/app_router_auto.dart',
+      '$libPath/routes/app_router.dart',
+    );
+    await _deleteFileIfExists('$libPath/routes/app_router_go.dart');
+  }
 
-  // Add packages
+  // 4. Clean up unused HTTP client.
+  if (http == 'dio') {
+    await _deleteDirIfExists(
+      '$libPath/common/resources/network_resources/rest_client/clients/http_client',
+    );
+  } else {
+    await _deleteDirIfExists(
+      '$libPath/common/resources/network_resources/rest_client/clients/dio_client',
+    );
+  }
+
+  // 5. Select local storage client or remove storage_resources if none.
+  final storageDir = '$libPath/common/resources/storage_resources';
+  if (localStorage == 'none') {
+    await _deleteDirIfExists(storageDir);
+  } else if (localStorage == 'shared_preferences') {
+    await _renameFileIfExists(
+      '$storageDir/local_client_prefs.dart',
+      '$storageDir/local_client.dart',
+    );
+    await _deleteFileIfExists('$storageDir/local_client_hive.dart');
+  } else if (localStorage == 'hive_ce') {
+    await _renameFileIfExists(
+      '$storageDir/local_client_hive.dart',
+      '$storageDir/local_client.dart',
+    );
+    await _deleteFileIfExists('$storageDir/local_client_prefs.dart');
+  }
+
+  // 6. Clean up result.dart when using fpdart.
+  if (errorHandling != 'result') {
+    await _deleteFileIfExists('$libPath/common/core/utils/errors/result.dart');
+  }
+
+  // 7. Clean up UseCases when lean_domain is enabled.
+  if (leanDomain) {
+    await _deleteDirIfExists('$libPath/common/core/utils/use_cases');
+    await _deleteDirIfExists('$libPath/features/home/domain/usecases');
+  }
+
+  // 8. Run flutter pub get, build_runner (if needed), and dart format.
+  final hasFlutter = await _hasFlutter(projectDir);
+  if (hasFlutter && context.vars['pub_offline'] != true) {
+    try {
+      context.logger.info('📦 Running flutter pub get...');
+      final pubResult = await Process.run(
+        'flutter',
+        ['pub', 'get'],
+        runInShell: true,
+        workingDirectory: projectDir.path,
+      );
+      if (pubResult.exitCode != 0) {
+        context.logger
+            .warn('⚠️ flutter pub get exited with ${pubResult.exitCode}');
+      }
+    } catch (e) {
+      context.logger.warn('⚠️ flutter pub get failed: $e');
+    }
+
+    if (usesBuildRunner) {
+      try {
+        context.logger.info('⚙️ Running build_runner...');
+        final brResult = await Process.run(
+          'dart',
+          ['run', 'build_runner', 'build', '--delete-conflicting-outputs'],
+          runInShell: true,
+          workingDirectory: projectDir.path,
+        );
+        if (brResult.exitCode != 0) {
+          context.logger
+              .warn('⚠️ build_runner exited with ${brResult.exitCode}');
+        }
+      } catch (e) {
+        context.logger.warn('⚠️ build_runner failed: $e');
+      }
+    }
+  }
+
+// Run dart fix and dart format
   try {
-    context.logger.info('📦 Adding required packages...');
-    final result = await Process.run(
-      'flutter',
-      ['pub', 'add', ...packages],
+    final fixResult = await Process.run(
+      'dart',
+      ['fix', '--apply'],
       runInShell: true,
       workingDirectory: projectDir.path,
     );
 
-    if (result.exitCode == 0) {
-      context.logger.success('✅ Successfully added all packages');
+    if (fixResult.exitCode == 0) {
+      context.logger.success('Dart fixes applied successfully');
     } else {
-      context.logger.err('❌ Failed to add packages: ${result.stderr}');
+      context.logger.warn(
+        '⚠️ Dart fix completed with warnings: ${fixResult.stderr}',
+      );
     }
-  } catch (e) {
-    context.logger.err('❌ Error adding packages: $e');
-  }
 
-  // Format all Dart files
-  try {
-    context.logger.info('🎨 Formatting code...');
-    final result = await Process.run(
+    final formatResult = await Process.run(
       'dart',
       ['format', '.'],
       runInShell: true,
       workingDirectory: projectDir.path,
     );
 
-    if (result.exitCode == 0) {
-      context.logger.success('✅ Code formatted successfully');
+    if (formatResult.exitCode == 0) {
+      context.logger.success('Code formatted successfully');
     } else {
-      context.logger.warn('⚠️ dart format exited with code ${result.exitCode}');
+      context.logger.err(
+        'Formatting failed: ${formatResult.stderr}',
+      );
     }
-  } catch (e) {
-    context.logger.warn('⚠️ dart format failed: $e');
+  } on ProcessException catch (e) {
+    context.logger.err('Dart process execution failed: ${e.message}');
   }
 
-  // Apply dart fix
-  // try {
-  //   context.logger.info('🔧 Applying dart fixes...');
-  //   final result = await Process.run(
-  //     'dart',
-  //     ['fix', '--apply'],
-  //     runInShell: true,
-  //     workingDirectory: projectDir.path,
-  //   );
-
-  //   if (result.exitCode == 0) {
-  //     context.logger.success('✅ Dart fixes applied successfully');
-  //   } else {
-  //     context.logger.warn('⚠️ dart fix exited with code ${result.exitCode}');
-  //   }
-  // } catch (e) {
-  //   context.logger.warn('⚠️ dart fix failed: $e');
-  // }
-
-  progress.complete('✅ Dependencies addition process completed');
-
-  // Show help message
+  progress.complete('✅ Project setup completed');
   helpMessage.showHelpMessage(context);
+}
+
+Future<String> _resolveProjectPath(HookContext context) async {
+  try {
+    final configFile = File('.cleanforge/config.json');
+    if (await configFile.exists()) {
+      final config =
+          jsonDecode(await configFile.readAsString()) as Map<String, dynamic>;
+      final mode = context.vars['mode'] as String?;
+      if (mode == 'new_project') {
+        return config['project_name'] as String? ?? '.';
+      }
+      return '.';
+    }
+  } catch (_) {}
+
+  final projectName = (context.vars['project_name'] as String?)?.trim() ?? '';
+  return projectName.isNotEmpty ? projectName : '.';
+}
+
+Future<bool> _hasFlutter(Directory workingDir) async {
+  try {
+    final res = await Process.run(
+      'flutter',
+      ['--version'],
+      workingDirectory: workingDir.path,
+      runInShell: true,
+    );
+    return res.exitCode == 0;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<void> _selectPresentationFolder(
+  String featureDirPath, {
+  required String selectedState,
+}) async {
+  const allStates = ['cubit', 'bloc', 'riverpod', 'getx'];
+  final selectedDir = Directory('$featureDirPath/presentation_$selectedState');
+  final targetDir = Directory('$featureDirPath/presentation');
+
+  if (await selectedDir.exists()) {
+    if (await targetDir.exists()) {
+      await targetDir.delete(recursive: true);
+    }
+    await selectedDir.rename(targetDir.path);
+  }
+
+  for (final state in allStates) {
+    if (state == selectedState) continue;
+    await _deleteDirIfExists('$featureDirPath/presentation_$state');
+  }
+}
+
+Future<void> _deleteFileIfExists(String path) async {
+  final file = File(path);
+  if (await file.exists()) {
+    await file.delete();
+  }
+}
+
+Future<void> _deleteDirIfExists(String path) async {
+  final dir = Directory(path);
+  if (await dir.exists()) {
+    await dir.delete(recursive: true);
+  }
+}
+
+Future<void> _renameFileIfExists(String fromPath, String toPath) async {
+  final from = File(fromPath);
+  if (await from.exists()) {
+    final to = File(toPath);
+    if (await to.exists()) {
+      await to.delete();
+    }
+    await from.rename(toPath);
+  }
 }

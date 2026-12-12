@@ -4,6 +4,7 @@ import 'package:args/command_runner.dart';
 import 'package:mason_logger/mason_logger.dart';
 import 'package:path/path.dart' as p;
 
+import '../config/cleanforge_config.dart';
 import '../utils/validators.dart';
 import '../wiring/scoped_wiring.dart';
 
@@ -68,6 +69,19 @@ class RemoveCommand extends Command<int> {
       return ExitCode.usage.code;
     }
 
+    final configFile = File(p.join(projectDir.path, 'cleanforge.yaml'));
+    final CleanforgeConfig config;
+    if (configFile.existsSync()) {
+      try {
+        config = CleanforgeConfig.fromYamlFile(configFile);
+      } on CleanforgeConfigException catch (e) {
+        _logger.err(e.message);
+        return ExitCode.config.code;
+      }
+    } else {
+      config = CleanforgeConfig.legacyDefaults();
+    }
+
     final force = results['force'] as bool;
     if (!force) {
       final confirmed = _logger.confirm(
@@ -100,6 +114,34 @@ class RemoveCommand extends Command<int> {
 
       if (modifiedFiles.isNotEmpty) {
         await _formatModifiedFiles(projectDir, modifiedFiles);
+      }
+
+      if (config.router == 'auto_route') {
+        try {
+          final result = await Process.run(
+            'dart',
+            ['run', 'build_runner', 'build', '--delete-conflicting-outputs'],
+            workingDirectory: projectDir.path,
+            runInShell: true,
+          );
+          if (result.exitCode != 0) {
+            progress.fail(
+              '⚠️ Feature removed, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
+            );
+            _logger.err(
+              '⚠️ build_runner exited with code ${result.exitCode}: '
+              '${result.stderr}',
+            );
+            return ExitCode.software.code;
+          }
+          _logger.info('Updated generated auto_route files.');
+        } on ProcessException catch (e) {
+          progress.fail(
+            '⚠️ Feature removed, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
+          );
+          _logger.err('⚠️ Failed to run build_runner: $e');
+          return ExitCode.software.code;
+        }
       }
 
       progress.complete('Removed feature $featureName');

@@ -1,5 +1,7 @@
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
+{{#has_local_storage}}
 import 'package:{{package_name}}/common/resources/storage_resources/local_client.dart';
+{{/has_local_storage}}
 
 class APIException implements Exception {
   final String message;
@@ -10,15 +12,17 @@ class APIException implements Exception {
   }
 
   Future<void> _handleInvalidToken() async {
-    Log.verbose("APIException triggered: $message ($statusCode)");
-    if (message.toLowerCase().contains("invalid token") || statusCode == 401) {
+    Log.verbose('APIException triggered: $message ($statusCode)');
+    if (message.toLowerCase().contains('invalid token') || statusCode == 401) {
+{{#has_local_storage}}
       await LocalClient.clearAll();
-      Log.info("Access token cleared due to invalid/expired token.");
+{{/has_local_storage}}
+      Log.info('Access token cleared due to invalid/expired token.');
     }
   }
 
   @override
-  String toString() => "$message (code: $statusCode)";
+  String toString() => '$message (code: $statusCode)';
 }
 
 class StorageException implements Exception {
@@ -26,5 +30,5 @@ class StorageException implements Exception {
   const StorageException({required this.message});
 
   @override
-  String toString() => "StorageException: $message";
+  String toString() => 'StorageException: $message';
 }

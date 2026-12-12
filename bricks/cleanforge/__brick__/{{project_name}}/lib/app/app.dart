@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:{{package_name}}/common/core/theme/theme.dart';
-import 'package:{{package_name}}/app/app_binding.dart';
-import 'package:{{package_name}}/routes/app_pages.dart';
-import 'package:{{package_name}}/common/core/utils/navigator_observer/app_navigator_observer.dart';
-import 'package:{{package_name}}/app/page_not_found.dart';
-import 'package:{{package_name}}/common/resources/app_resources/app_sizes.dart';
-import 'package:toastification/toastification.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+{{#is_getx}}
+import 'package:get/get.dart';
+{{/is_getx}}
+import 'package:toastification/toastification.dart';
+{{#is_getx}}
+import 'package:{{package_name}}/app/di/app_binding.dart';
+{{/is_getx}}
+import 'package:{{package_name}}/common/core/theme/theme.dart';
 import 'package:{{package_name}}/common/core/theme/theme_controller.dart';
-import 'package:{{package_name}}/routes/app_routes.dart';
+import 'package:{{package_name}}/common/resources/app_resources/app_sizes.dart';
+import 'package:{{package_name}}/common/core/utils/navigator_observer/app_navigator_observer.dart';
+import 'package:{{package_name}}/routes/app_router.dart';
+
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -23,21 +26,50 @@ class App extends StatelessWidget {
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (context, child) {
-          return Obx(() => GetMaterialApp(
+{{#is_getx}}
+          return Obx(
+            () => GetMaterialApp.router(
+              title: '{{package_name}}',
+              initialBinding: AppBinding(),
+{{#is_go_router}}
+              routerDelegate: AppRouter.router.routerDelegate,
+              routeInformationParser: AppRouter.router.routeInformationParser,
+              routeInformationProvider:
+                  AppRouter.router.routeInformationProvider,
+{{/is_go_router}}
+{{#is_auto_route}}
+              routerConfig: AppRouter.instance.config(
+                navigatorObservers: () => [AppNavigatorObserver()],
+              ),
+{{/is_auto_route}}
+              useInheritedMediaQuery: true,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: ThemeController.currentTheme.value,
+            ),
+          );
+{{/is_getx}}
+{{^is_getx}}
+          return ValueListenableBuilder<ThemeMode>(
+            valueListenable: ThemeController.currentTheme,
+            builder: (context, themeMode, _) {
+              return MaterialApp.router(
                 title: '{{package_name}}',
-                initialBinding: AppBinding(),
-                initialRoute: AppPages.initial,
-                getPages: AppPages.pages,
-                unknownRoute: GetPage(
-                  name: AppRoutes.pageNotFound,
-                  page: () => const PageNotFound(),
+{{#is_go_router}}
+                routerConfig: AppRouter.router,
+{{/is_go_router}}
+{{#is_auto_route}}
+                routerConfig: AppRouter.instance.config(
+                  navigatorObservers: () => [AppNavigatorObserver()],
                 ),
-                navigatorObservers: [AppNavigatorObserver()],
-                useInheritedMediaQuery: true,
+{{/is_auto_route}}
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
-                themeMode: ThemeController.currentTheme.value,
-              ));
+                themeMode: themeMode,
+              );
+            },
+          );
+{{/is_getx}}
         },
       ),
     );

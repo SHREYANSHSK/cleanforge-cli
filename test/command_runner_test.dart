@@ -98,7 +98,8 @@ void main() {
     test('returns usage error when feature is missing feature_name', () async {
       final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
       try {
-        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        File('${tempDir.path}/pubspec.yaml')
+            .writeAsStringSync('name: sample\n');
         Directory.current = tempDir;
 
         final result = await runner.run(['feature']);
@@ -112,11 +113,11 @@ void main() {
       }
     });
 
-    test('returns usage error when feature has invalid feature_name',
-        () async {
+    test('returns usage error when feature has invalid feature_name', () async {
       final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
       try {
-        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        File('${tempDir.path}/pubspec.yaml')
+            .writeAsStringSync('name: sample\n');
         Directory.current = tempDir;
 
         for (final invalid in ['AuthPage', 'auth-page', '1auth']) {
@@ -191,7 +192,8 @@ void main() {
         () async {
       final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
       try {
-        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        File('${tempDir.path}/pubspec.yaml')
+            .writeAsStringSync('name: sample\n');
         Directory.current = tempDir;
 
         final missingArg = await runner.run(['remove']);
@@ -212,7 +214,8 @@ void main() {
         () async {
       final tempDir = Directory.systemTemp.createTempSync('cleanforge_unit_');
       try {
-        File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: sample\n');
+        File('${tempDir.path}/pubspec.yaml')
+            .writeAsStringSync('name: sample\n');
         final featDir = Directory('${tempDir.path}/lib/features/orders')
           ..createSync(recursive: true);
         Directory.current = tempDir;
@@ -234,59 +237,192 @@ void main() {
     });
 
     test('FlutterSdkManager maps Flutter versions to Dart SDK constraints', () {
-      expect(FlutterSdkManager.dartSdkConstraintFor('3.50.2'), equals('^3.14.0'));
-      expect(FlutterSdkManager.dartSdkConstraintFor('3.47.9'), equals('^3.13.0'));
-      expect(FlutterSdkManager.dartSdkConstraintFor('3.44.9'), equals('^3.12.0'));
-      expect(FlutterSdkManager.dartSdkConstraintFor('system'), equals('^3.12.0'));
+      expect(
+          FlutterSdkManager.dartSdkConstraintFor('3.50.2'), equals('^3.14.0'));
+      expect(
+          FlutterSdkManager.dartSdkConstraintFor('3.47.9'), equals('^3.13.0'));
+      expect(
+          FlutterSdkManager.dartSdkConstraintFor('3.44.9'), equals('^3.12.0'));
+      expect(
+          FlutterSdkManager.dartSdkConstraintFor('system'), equals('^3.12.0'));
     });
 
-    test('CreateCommand emits warning when get_router is paired with cubit',
+    test('CreateCommand rejects removed get_router option', () async {
+      final localRunner = CleanforgeCommandRunner(
+        logger: logger,
+        pubUpdater: pubUpdater,
+      );
+
+      final exitCode = await localRunner.run([
+        'create',
+        'warn_app',
+        '--state',
+        'cubit',
+        '--router',
+        'get_router',
+        '--no-interactive',
+      ]);
+      expect(exitCode, equals(ExitCode.usage.code));
+    });
+
+    test('CreateCommand validates target platforms', () async {
+      final localRunner = CleanforgeCommandRunner(
+        logger: logger,
+        pubUpdater: pubUpdater,
+      );
+
+      final exitCode = await localRunner.run([
+        'create',
+        'platform_app',
+        '--platforms',
+        'ios,watchos',
+        '--no-interactive',
+      ]);
+
+      expect(exitCode, equals(ExitCode.usage.code));
+      verify(() => logger.err(any(that: contains('Invalid platforms'))))
+          .called(1);
+    });
+
+    test('CreateCommand prompts for platforms with iOS and Android selected',
         () async {
-      final tempDir = Directory.systemTemp.createTempSync('cleanforge_warn_');
+      when(
+        () => logger.chooseAny<String>(
+          'Choose target platforms (press space to select and enter to confirm):',
+          choices: any(named: 'choices'),
+          defaultValues: any(named: 'defaultValues'),
+        ),
+      ).thenReturn([]);
+
+      final createCommand = CreateCommand(
+        logger: logger,
+        isInteractiveTerminal: () => true,
+      );
+      final localRunner = CommandRunner<int>('cleanforge', 'test')
+        ..addCommand(createCommand);
+      final exitCode = await localRunner.run(['create', 'platform_app']);
+
+      expect(exitCode, equals(ExitCode.usage.code));
+      verify(
+        () => logger.chooseAny<String>(
+          'Choose target platforms (press space to select and enter to confirm):',
+          choices: ['ios', 'android', 'web', 'macos', 'windows', 'linux'],
+          defaultValues: ['ios', 'android'],
+        ),
+      ).called(1);
+    });
+
+    test('CreateCommand refuses a name collision in non-interactive mode',
+        () async {
+      final tempDir =
+          Directory.systemTemp.createTempSync('cleanforge_collision_');
       try {
         Directory.current = tempDir;
-        // Pre-create project dir so hook skips `flutter create`
-        Directory('${tempDir.path}/warn_app').createSync();
+        final existingDir = Directory('${tempDir.path}/existing_app')
+          ..createSync();
 
-        final createCmd = CreateCommand(
+        final createCommand = CreateCommand(
           logger: logger,
           isInteractiveTerminal: () => false,
-          fvmChecker: () async => false,
         );
-        final localRunner = CleanforgeCommandRunner(
-          logger: logger,
-          pubUpdater: pubUpdater,
-        );
-        expect(createCmd.name, equals('create'));
+        final localRunner = CommandRunner<int>('cleanforge', 'test')
+          ..addCommand(createCommand);
 
         final exitCode = await localRunner.run([
           'create',
-          'warn_app',
-          '--state',
-          'cubit',
-          '--router',
-          'get_router',
+          'existing_app',
           '--no-interactive',
         ]);
-        expect(exitCode, equals(ExitCode.success.code));
+
+        expect(exitCode, equals(ExitCode.usage.code));
+        expect(existingDir.listSync(), isEmpty);
         verify(
-          () => logger.warn(
-            any(that: contains('get_router')),
-          ),
+          () => logger.err(any(that: contains('already exists'))),
         ).called(1);
       } finally {
         Directory.current = originalCwd;
         tempDir.deleteSync(recursive: true);
       }
-    }, timeout: const Timeout(Duration(minutes: 2)));
+    });
 
-    test('CreateCommand interactive wizard prompts all 8 questions sequentially',
+    test('CreateCommand lets the user change a colliding project name',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('cleanforge_rename_');
+      try {
+        Directory.current = tempDir;
+        final existingDir = Directory('${tempDir.path}/existing_app')
+          ..createSync();
+        final alternateDir = Directory('${tempDir.path}/alternate_app')
+          ..createSync();
+
+        var promptCount = 0;
+        when(
+          () => logger.chooseOne<String>(
+            any(),
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenAnswer(
+          (_) => promptCount++ == 0 ? 'change project name' : 'cancel',
+        );
+        when(
+          () => logger.prompt('Enter a different project name:'),
+        ).thenReturn('alternate_app');
+
+        final createCommand = CreateCommand(
+          logger: logger,
+          isInteractiveTerminal: () => true,
+        );
+        final localRunner = CommandRunner<int>('cleanforge', 'test')
+          ..addCommand(createCommand);
+        final exitCode = await localRunner.run([
+          'create',
+          'existing_app',
+          '--no-interactive',
+        ]);
+
+        expect(exitCode, equals(ExitCode.success.code));
+        expect(existingDir.listSync(), isEmpty);
+        expect(alternateDir.listSync(), isEmpty);
+        verify(
+          () => logger.prompt('Enter a different project name:'),
+        ).called(1);
+        verify(
+          () => logger.chooseOne<String>(
+            any(),
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).called(2);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test(
+        'CreateCommand interactive wizard prompts all setup questions sequentially',
         () async {
       final tempDir = Directory.systemTemp.createTempSync('cleanforge_wiz_');
       try {
         Directory.current = tempDir;
         Directory('${tempDir.path}/wiz_app').createSync();
 
+        when(
+          () => logger.chooseOne<String>(
+            'Project folder "wiz_app" already exists. '
+            'What would you like to do?',
+            choices: any(named: 'choices'),
+            defaultValue: any(named: 'defaultValue'),
+          ),
+        ).thenReturn('continue and override');
+        when(
+          () => logger.chooseAny<String>(
+            'Choose target platforms (press space to select and enter to confirm):',
+            choices: any(named: 'choices'),
+            defaultValues: any(named: 'defaultValues'),
+          ),
+        ).thenReturn(['ios', 'android']);
         when(
           () => logger.chooseOne<String>(
             'Flutter SDK version:',
@@ -355,6 +491,13 @@ void main() {
 
         verify(() => logger.info(any(that: contains('fvm flutter is active'))))
             .called(1);
+        verify(
+          () => logger.chooseAny<String>(
+            'Choose target platforms (press space to select and enter to confirm):',
+            choices: ['ios', 'android', 'web', 'macos', 'windows', 'linux'],
+            defaultValues: ['ios', 'android'],
+          ),
+        ).called(1);
 
         final config = CleanforgeConfig.fromYamlFile(
           File('${tempDir.path}/wiz_app/cleanforge.yaml'),

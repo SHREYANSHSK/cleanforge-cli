@@ -1,10 +1,8 @@
 name: cleanforge
 description: "Generates Clean architecture with Data, Domain, Presentation layers, state management, and necessary packages"
-version: 1.0.1+3
+version: 2.0.0
 repository: https://github.com/SHREYANSHSK/CleanForge-bricks
 
-# The following defines the environment for the current brick.
-# It includes the version of mason that the brick requires.
 environment:
   mason: ^0.1.1
 
@@ -18,14 +16,12 @@ vars:
     default: new_project
     prompt: Is this a new project or existing project?
 
-  # Dont set the default to some value until logic changed in hooks, let it be empty if you dont know what you are doing
   project_name:
     type: string
     description: Name of the project (use lowercase_with_underscore)
     prompt: "Enter your project name (press Enter to use current directory for existing project):"
     default: ""
 
-  # Dont set the default to some value until logic changed in hooks, let it be empty if you dont know what you are doing
   package_name:
     type: string
     description: Package name for imports (auto-detected)
@@ -52,7 +48,7 @@ vars:
       - bloc
       - riverpod
       - getx
-    default: getx
+    default: cubit
     prompt: "Choose state management:"
 
   flutter_version:
@@ -72,27 +68,27 @@ vars:
 
   router:
     type: string
-    description: Routing library
+    description: Routing library (go_router | auto_route)
     default: go_router
 
   http:
     type: string
-    description: HTTP client library
+    description: HTTP client library (dio | http)
     default: dio
 
   serialization:
     type: string
-    description: Data serialization strategy
+    description: Data serialization strategy (dart3 | freezed | json_serializable)
     default: dart3
 
   local_storage:
     type: string
-    description: Local storage backend
+    description: Local storage backend (none | shared_preferences | hive_ce)
     default: none
 
   error_handling:
     type: string
-    description: Error handling strategy
+    description: Error handling strategy (result | fpdart)
     default: result
 
   lean_domain:

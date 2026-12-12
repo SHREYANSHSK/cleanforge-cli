@@ -5,7 +5,7 @@ flutter_version: "{{{flutter_version}}}"
 
 architecture:
   state: {{{state}}}          # cubit | bloc | riverpod | getx
-  router: {{{router}}}     # go_router | get_router | auto_route
+  router: {{{router}}}     # go_router | auto_route
   http: {{{http}}}             # dio | http
   serialization: {{{serialization}}}  # dart3 | freezed | json_serializable
   local_storage: {{{local_storage}}}   # none | shared_preferences | hive_ce

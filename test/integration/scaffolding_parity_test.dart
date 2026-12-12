@@ -11,7 +11,8 @@ class _MockPubUpdater extends Mock implements PubUpdater {}
 
 Future<bool> _hasFlutterCli() async {
   try {
-    final result = await Process.run('flutter', ['--version'], runInShell: true);
+    final result =
+        await Process.run('flutter', ['--version'], runInShell: true);
     return result.exitCode == 0;
   } catch (_) {
     return false;
@@ -59,12 +60,9 @@ void main() {
         const featureName = 'auth';
 
         final projectDir = Directory(p.join(tempDir.path, projectName));
+        final hasFlutter = await _hasFlutterCli();
 
-        // When Flutter SDK is not installed in the test environment, pre-create
-        // the directory so cleanforge's pre_gen.dart skips `flutter create`
-        // while still creating `.cleanforge/config.json` and running all
-        // template generation and post_gen hooks.
-        if (!await _hasFlutterCli()) {
+        if (!hasFlutter) {
           projectDir.createSync(recursive: true);
         }
 
@@ -76,6 +74,10 @@ void main() {
           'com.example',
           '--description',
           'Integration test app',
+          '--platforms',
+          'ios,android,web',
+          if (!hasFlutter) '--yes',
+          '--no-interactive',
         ]);
         expect(createExitCode, equals(ExitCode.success.code));
 
@@ -94,16 +96,28 @@ void main() {
           isTrue,
         );
         expect(
-          File(p.join(projectDir.path, 'lib', 'routes', 'app_pages.dart'))
+          File(p.join(projectDir.path, 'lib', 'routes', 'app_router.dart'))
               .existsSync(),
           isTrue,
         );
+        expect(
+          File(p.join(
+                  projectDir.path, 'lib', 'app', 'di', 'service_locator.dart'))
+              .existsSync(),
+          isTrue,
+        );
+        if (hasFlutter) {
+          expect(
+            File(p.join(projectDir.path, 'web', 'index.html')).existsSync(),
+            isTrue,
+          );
+        }
 
         Directory.current = projectDir;
         final featureExitCode = await runner.run(['feature', featureName]);
         expect(featureExitCode, equals(ExitCode.success.code));
 
-        // Verify Clean Architecture feature files exist.
+        // Verify Clean Architecture feature files exist (default cubit stack).
         final expectedFeatureFiles = [
           'lib/features/auth/data/datasources/local/auth_local_datasource.dart',
           'lib/features/auth/data/datasources/remote/auth_remote_datasource.dart',
@@ -114,10 +128,9 @@ void main() {
           'lib/features/auth/domain/entities/auth_request_entity.dart',
           'lib/features/auth/domain/repositories/auth_repository.dart',
           'lib/features/auth/domain/usecases/auth_usecase.dart',
-          'lib/features/auth/presentation/bindings/auth_binding.dart',
-          'lib/features/auth/presentation/controllers/auth_controller.dart',
+          'lib/features/auth/presentation/cubit/auth_cubit.dart',
+          'lib/features/auth/presentation/cubit/auth_state.dart',
           'lib/features/auth/presentation/pages/auth_page.dart',
-          'lib/features/auth/presentation/states/auth_state.dart',
           'lib/features/auth/presentation/widgets/auth_widget.dart',
         ];
         for (final relativePath in expectedFeatureFiles) {
@@ -134,25 +147,24 @@ void main() {
                 .readAsStringSync();
         expect(appRoutesContent, contains("static const auth = '/auth';"));
 
-        // Verify post_gen.dart injected auth DI binding & page in app_pages.dart.
-        final appPagesContent =
-            File(p.join(projectDir.path, 'lib', 'routes', 'app_pages.dart'))
+        // Verify post_gen.dart injected auth route & page in app_router.dart.
+        final appRouterContent =
+            File(p.join(projectDir.path, 'lib', 'routes', 'app_router.dart'))
                 .readAsStringSync();
         expect(
-          appPagesContent,
-          contains(
-            "import 'package:test_app/features/auth/presentation/bindings/auth_binding.dart';",
-          ),
-        );
-        expect(
-          appPagesContent,
+          appRouterContent,
           contains(
             "import 'package:test_app/features/auth/presentation/pages/auth_page.dart';",
           ),
         );
-        expect(appPagesContent, contains('AppRoutes.auth'));
-        expect(appPagesContent, contains('AuthPage()'));
-        expect(appPagesContent, contains('AuthBinding()'));
+        expect(appRouterContent, contains('AppRoutes.auth'));
+        expect(appRouterContent, contains('AuthPage()'));
+
+        // Verify post_gen.dart injected auth DI in service_locator.dart.
+        final slContent = File(
+          p.join(projectDir.path, 'lib', 'app', 'di', 'service_locator.dart'),
+        ).readAsStringSync();
+        expect(slContent, contains('AuthCubit'));
 
         // Verify post_gen.dart injected auth endpoint in api_endpoints.dart.
         final apiEndpointsContent = File(

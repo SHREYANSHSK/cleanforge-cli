@@ -1,13 +1,16 @@
 abstract class Failure {
+  const Failure(this.message);
+
   final String message;
 
-  Failure(this.message);
+  @override
+  String toString() => message;
 }
 
 class ServerFailure extends Failure {
-  ServerFailure() : super("Server Failure");
+  const ServerFailure([super.message = 'Server Failure']);
 }
 
 class CacheFailure extends Failure {
-  CacheFailure() : super("Cache Failure");
+  const CacheFailure([super.message = 'Cache Failure']);
 }

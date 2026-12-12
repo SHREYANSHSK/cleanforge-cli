@@ -72,7 +72,7 @@ class CleanforgeConfig {
       'rapid' => CleanforgeConfig(
           flutterVersion: flutterVersion,
           state: 'getx',
-          router: 'get_router',
+          router: 'go_router',
           http: 'dio',
           serialization: 'dart3',
           localStorage: 'none',
@@ -88,7 +88,7 @@ class CleanforgeConfig {
   }
 
   /// Legacy GetX fallback configuration when `cleanforge.yaml` is absent in an
-  /// existing Phase 1 project.
+  /// existing project.
   factory CleanforgeConfig.legacyDefaults({
     String flutterVersion = 'system',
     bool leanDomain = false,
@@ -96,7 +96,7 @@ class CleanforgeConfig {
     return CleanforgeConfig(
       flutterVersion: flutterVersion,
       state: 'getx',
-      router: 'get_router',
+      router: 'go_router',
       http: 'dio',
       serialization: 'dart3',
       localStorage: 'none',
@@ -242,7 +242,6 @@ class CleanforgeConfig {
   /// Supported router options.
   static const allowedRouters = <String>[
     'go_router',
-    'get_router',
     'auto_route',
   ];
 
@@ -272,7 +271,7 @@ class CleanforgeConfig {
   /// State management library (`cubit | bloc | riverpod | getx`).
   final String state;
 
-  /// Routing library (`go_router | get_router | auto_route`).
+  /// Routing library (`go_router | auto_route`).
   final String router;
 
   /// HTTP client (`dio | http`).
@@ -352,7 +351,7 @@ flutter_version: "$flutterVersion"
 
 architecture:
   state: $state          # cubit | bloc | riverpod | getx
-  router: $router     # go_router | get_router | auto_route
+  router: $router     # go_router | auto_route
   http: $http             # dio | http
   serialization: $serialization  # dart3 | freezed | json_serializable
   local_storage: $localStorage   # none | shared_preferences | hive_ce
@@ -384,6 +383,22 @@ ai:
       'is_bloc': state == 'bloc',
       'is_riverpod': state == 'riverpod',
       'is_bloc_family': state == 'cubit' || state == 'bloc',
+      'is_go_router': router == 'go_router',
+      'is_auto_route': router == 'auto_route',
+      'is_dio': http == 'dio',
+      'is_http': http == 'http',
+      'is_dart3_serialization': serialization == 'dart3',
+      'is_freezed': serialization == 'freezed',
+      'is_json_serializable': serialization == 'json_serializable',
+      'uses_build_runner': serialization == 'freezed' ||
+          serialization == 'json_serializable' ||
+          router == 'auto_route' ||
+          state == 'riverpod',
+      'has_local_storage': localStorage != 'none',
+      'is_shared_preferences': localStorage == 'shared_preferences',
+      'is_hive_ce': localStorage == 'hive_ce',
+      'is_result_error': errorHandling == 'result',
+      'is_fpdart': errorHandling == 'fpdart',
       'has_domain_usecases': !leanDomain,
     };
   }

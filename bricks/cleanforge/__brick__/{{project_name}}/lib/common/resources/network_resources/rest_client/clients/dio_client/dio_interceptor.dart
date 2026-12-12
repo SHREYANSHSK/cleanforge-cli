@@ -1,25 +1,15 @@
 import 'package:dio/dio.dart';
 import 'dio_client.dart';
-import 'package:{{package_name}}/common/resources/storage_resources/local_keys.dart';
-import 'package:{{package_name}}/common/resources/storage_resources/local_client.dart';
 
 class DioInterceptor extends Interceptor {
   final DioClient client;
-  final String? token;
 
-  DioInterceptor(this.client, {this.token});
+  DioInterceptor(this.client);
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    options.headers.clear();
-
-    options.headers.addAll({
-      "content-type": "application/json",
-        "Authorization": "Bearer ${LocalClient.getString(
-        key: LocalKeys.accessToken,
-      )}",
-    });
+    options.headers.putIfAbsent('content-type', () => 'application/json');
     client.logRequest(options);
     super.onRequest(options, handler);
   }
-
 }

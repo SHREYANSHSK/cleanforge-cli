@@ -2,6 +2,38 @@
 
 All notable changes to the "cleanforge_feature" brick will be documented in this file.
 
+## [1.0.1+2] - 2026-12-12
+
+### Added
+- Feature presentation variants for Cubit, Bloc, Riverpod, and GetX.
+- Automatic route and page wiring for GoRouter and AutoRoute.
+- Cubit and Bloc service-locator imports and registrations.
+- GetX binding wiring for GoRouter/GetX projects.
+- Lean-domain feature generation that removes UseCase files and updates constructors or registrations.
+- Configuration resolution from `cleanforge.yaml`, `.cleanforge/config.json`, and `pubspec.yaml`.
+- Feature-scoped markers for imports, routes, DI registrations, and API endpoints.
+- Conditional `build_runner`, `dart fix --apply`, and `dart format .` post-generation steps.
+
+### Changed
+- Replaced the fixed GetX-only feature template with state-aware presentation folders.
+- Updated pre-generation hooks to derive and normalize state, router, HTTP, serialization, storage, and lean-domain variables.
+- Improved route and API endpoint wiring for existing project architectures.
+- Updated the brick README with configuration resolution, generated structure, scoped wiring, CLI/Mason usage, and test coverage.
+
+### Fixed
+- Replaced feature wiring in matching scoped marker blocks instead of duplicating imports or routes.
+- Preserved neighboring feature blocks when feature names share prefixes.
+- Determined package and project names reliably through CleanForge configuration and `pubspec.yaml`.
+- Added exact snake_case feature validation before generation.
+
+### Test Coverage
+- Idempotent block injection and reinjection.
+- Multiple scoped wiring slots in the same file.
+- Prefix-safe feature block removal.
+- Nested-directory scoped wiring cleanup.
+- Feature file generation and route/DI/endpoint parity.
+- Create -> feature -> remove lifecycle rollback.
+
 ## [1.0.0] - 2025-10-20
 
 ### Added

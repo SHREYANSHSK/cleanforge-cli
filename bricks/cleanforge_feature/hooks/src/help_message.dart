@@ -18,7 +18,7 @@ void showFeatureHelpMessage(HookContext context, String featureName) {
   • Presentation Layer: Controller, View, Binding, State
 
 💡 Routes are automatically configured:
-  • Check lib/routes/app_pages.dart
+  • Check lib/routes/app_router.dart
   • Use Get.toNamed('/${featureName}') for navigation
 
 📚 For more examples and documentation:

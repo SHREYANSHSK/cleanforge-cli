@@ -44,7 +44,7 @@ void main() {
 
       expect(config.flutterVersion, equals('system'));
       expect(config.state, equals('getx'));
-      expect(config.router, equals('get_router'));
+      expect(config.router, equals('go_router'));
       expect(config.http, equals('dio'));
       expect(config.serialization, equals('dart3'));
       expect(config.localStorage, equals('none'));
@@ -126,7 +126,7 @@ architecture:
 flutter_version: "3.50.2"
 architecture:
   state: cubit
-  router: navigator_v1
+  router: get_router
 ''');
         expect(
           () => CleanforgeConfig.fromYamlFile(file),
@@ -134,7 +134,7 @@ architecture:
             isA<CleanforgeConfigException>().having(
               (e) => e.message,
               'message',
-              allOf(contains('architecture.router'), contains('navigator_v1')),
+              allOf(contains('architecture.router'), contains('get_router')),
             ),
           ),
         );
@@ -166,10 +166,17 @@ architecture:
       expect(cubitVars['is_getx'], isFalse);
       expect(cubitVars['is_riverpod'], isFalse);
       expect(cubitVars['is_bloc_family'], isTrue);
+      expect(cubitVars['is_go_router'], isTrue);
+      expect(cubitVars['is_auto_route'], isFalse);
+      expect(cubitVars['is_dio'], isTrue);
+      expect(cubitVars['is_http'], isFalse);
+      expect(cubitVars['is_result_error'], isTrue);
+      expect(cubitVars['is_fpdart'], isFalse);
       expect(cubitVars['has_domain_usecases'], isTrue);
 
       final rapidVars = CleanforgeConfig.fromPreset('rapid').toMasonVars();
       expect(rapidVars['is_getx'], isTrue);
+      expect(rapidVars['is_go_router'], isTrue);
       expect(rapidVars['is_bloc_family'], isFalse);
       expect(rapidVars['lean_domain'], isTrue);
       expect(rapidVars['has_domain_usecases'], isFalse);

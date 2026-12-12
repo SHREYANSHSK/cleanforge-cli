@@ -2,6 +2,42 @@
 
 All notable changes to the "cleanforge" brick will be documented in this file.
 
+## [2.0.0] - 2026-12-12
+
+### Added
+- Multiple state-management presentation variants: Cubit, Bloc, Riverpod, and GetX.
+- GoRouter and AutoRoute project templates.
+- Dio and HTTP REST client options.
+- Dart 3, Freezed, and `json_serializable` serialization options.
+- Shared Preferences and Hive CE storage clients.
+- Result and `fpdart` error-handling options.
+- Lean domain mode that removes UseCase classes and updates template wiring.
+- `cleanforge.yaml` project configuration persistence.
+- `.cleanforge/config.json` compatibility metadata.
+- Flutter SDK pinning with `.fvmrc` and Dart SDK constraint mapping.
+- Preset-compatible Mason variables and derived template booleans.
+- Project and existing-project generation modes.
+- AI rules generation control through `generate_rules`.
+- Post-generation cleanup for unused state, router, HTTP, storage, and DI files.
+- Automatic `flutter pub get`, conditional `build_runner`, `dart fix --apply`, and formatting.
+
+### Changed
+- Replaced the original GetX-only project structure with architecture-selectable templates.
+- Expanded `brick.yaml` variables for state, router, HTTP, serialization, storage, error handling, SDK, and lean domain settings.
+- Updated pre-generation and post-generation hooks to derive configuration consistently.
+- Updated the brick README with presets, variables, SDK mappings, Mason usage, and development steps.
+
+### Fixed
+- Added Flutter and Dart SDK constraint mappings for pinned and system SDK modes.
+- Improved cleanup and variable handling across independent architecture choices.
+
+### Test Coverage
+- Preset construction and configuration round trips.
+- Invalid YAML enum validation.
+- Mason variable and derived boolean generation.
+- Flutter-to-Dart SDK constraint mapping.
+- Interactive and lifecycle scaffolding behavior.
+
 ## [1.0.0] - 2025-10-20
 
 ### Added
