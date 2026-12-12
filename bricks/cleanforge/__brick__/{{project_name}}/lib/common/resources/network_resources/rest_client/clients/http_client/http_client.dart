@@ -6,10 +6,7 @@ import 'package:{{package_name}}/common/core/utils/errors/exceptions.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 import 'package:{{package_name}}/common/resources/network_resources/network_info/network_info.dart';
 import 'package:{{package_name}}/common/resources/network_resources/rest_client/rest_client.dart';
-{{#has_local_storage}}
-import 'package:{{package_name}}/common/resources/storage_resources/local_client.dart';
-import 'package:{{package_name}}/common/resources/storage_resources/local_keys.dart';
-{{/has_local_storage}}
+import 'package:{{package_name}}/common/resources/secure_storage_resources/secure_storage_client.dart';
 import 'package:{{package_name}}/common/widgets/toast_message.dart';
 
 class HttpClient extends RestClient {
@@ -40,12 +37,10 @@ class HttpClient extends RestClient {
       if (contentType != null) 'Content-Type': contentType,
       ...?headers,
     };
-{{#has_local_storage}}
-    final token = await LocalClient.getString(key: LocalKeys.accessToken);
+    final token = await SecureStorageClient.getAccessToken();
     if (token.isNotEmpty) {
       result.putIfAbsent('Authorization', () => 'Bearer $token');
     }
-{{/has_local_storage}}
     return result;
   }
 

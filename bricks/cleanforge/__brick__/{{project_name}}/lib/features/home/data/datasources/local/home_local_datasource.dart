@@ -1,8 +1,8 @@
 import 'package:{{package_name}}/common/core/utils/errors/exceptions.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
+import 'package:{{package_name}}/common/resources/secure_storage_resources/secure_storage_client.dart';
 {{#has_local_storage}}
 import 'package:{{package_name}}/common/resources/storage_resources/local_client.dart';
-import 'package:{{package_name}}/common/resources/storage_resources/local_keys.dart';
 {{/has_local_storage}}
 
 abstract class HomeLocalDataSource {
@@ -19,15 +19,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   @override
   Future<void> setAccessToken(String accessToken) async {
     try {
-{{#has_local_storage}}
-      await LocalClient.saveString(
-        key: LocalKeys.accessToken,
-        value: accessToken,
-      );
-{{/has_local_storage}}
-{{^has_local_storage}}
-      _memoryCache['accessToken'] = accessToken;
-{{/has_local_storage}}
+      await SecureStorageClient.saveAccessToken(accessToken);
       Log.info('Access token saved successfully');
     } catch (e, stackTrace) {
       Log.error('Error saving access token', e, stackTrace);
@@ -57,6 +49,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   @override
   Future<void> clearAll() async {
     try {
+      await SecureStorageClient.clearAccessToken();
 {{#has_local_storage}}
       await LocalClient.clearAll();
 {{/has_local_storage}}

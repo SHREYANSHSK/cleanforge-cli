@@ -12,6 +12,7 @@ CleanForge is a standalone Dart CLI that wraps the `cleanforge` and `cleanforge_
 - Dio or HTTP clients.
 - Dart 3, Freezed, or `json_serializable` model strategies.
 - Shared Preferences or Hive CE storage.
+- Access tokens stored with `flutter_secure_storage`, independently of the selected local-storage backend.
 - Result or `fpdart` error handling.
 - Optional lean domain mode without UseCase classes.
 - Persisted `cleanforge.yaml` configuration and FVM SDK pinning.
@@ -81,6 +82,8 @@ cleanforge create my_app --preset production --flutter-version 3.50.2 --no-inter
 | `--description`, `-d` | String | Project description; default is a standard Clean Architecture description. |
 | `--platforms` | Comma-separated: `ios`, `android`, `web`, `linux`, `macos`, `windows` | Flutter targets to generate. Default: `ios,android`. |
 | `--on-conflict` | `overwrite`, `skip`, `prompt`, `append` | Controls Mason file conflicts. Default: `overwrite`. |
+
+Access tokens are always stored with `flutter_secure_storage`. The `--local-storage` option selects storage for other local data and does not change token storage.
 
 Project names must match `^[a-z][a-z0-9_]*$`.
 If the target project folder already exists, CleanForge prompts to override its generated files, choose another project name, or cancel. Non-interactive runs stop with an error instead of overwriting unless `--yes` is supplied.

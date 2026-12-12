@@ -9,6 +9,7 @@ This brick scaffolds a Clean Architecture Flutter project and writes the configu
 - Selects GoRouter or AutoRoute.
 - Selects Dio or HTTP and one serialization strategy.
 - Selects no storage, Shared Preferences, or Hive CE.
+- Stores access tokens with `flutter_secure_storage`, independently of the selected local-storage backend.
 - Selects Result or `fpdart` error handling.
 - Supports lean domain generation by omitting UseCase classes.
 - Writes `cleanforge.yaml` and `.cleanforge/config.json`.
@@ -45,6 +46,8 @@ Presets are supplied by `cleanforge_cli`; they are not separate Mason bricks.
 | `error_handling` | `result` or `fpdart` | `result` |
 | `lean_domain` | Omits domain UseCase classes | `false` |
 | `generate_rules` | Generates AI assistant rules | `true` |
+
+Access tokens are always stored with `flutter_secure_storage`; `local_storage` applies to other local data.
 
 ## SDK mapping
 

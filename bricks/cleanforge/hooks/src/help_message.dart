@@ -2,38 +2,45 @@ import 'package:mason/mason.dart';
 
 void showHelpMessage(HookContext context) {
   final mode = context.vars['mode'] as String?;
-  final projectName = context.vars['project_name'] as String?;
+  final isNewProject = mode == 'new_project';
+  final projectName = (context.vars['project_name'] as String?)?.trim() ?? '';
+  final state = context.vars['state'] as String? ?? 'cubit';
+  final router = context.vars['router'] as String? ?? 'go_router';
+  final http = context.vars['http'] as String? ?? 'dio';
+  final serialization = context.vars['serialization'] as String? ?? 'dart3';
+  final localStorage = context.vars['local_storage'] as String? ?? 'none';
+  final errorHandling = context.vars['error_handling'] as String? ?? 'result';
+  final leanDomain = context.vars['lean_domain'] as bool? ?? false;
 
-  context.logger.success(
-      '\n✨ ${mode == 'new_project' ? 'Project created' : 'Clean Architecture added'} successfully! ✨\n');
+  final title = isNewProject
+      ? 'Project "${projectName.isEmpty ? 'your project' : projectName}" created'
+      : 'CleanForge added to your project';
+  final changeDirectory =
+      isNewProject && projectName.isNotEmpty ? '  • cd $projectName\n' : '';
+
+  context.logger.success('\n✨ $title successfully! ✨\n');
 
   context.logger.info('''
 
+📦 Generated configuration:
+  • State management: $state
+  • Router: $router
+  • HTTP client: $http
+  • Serialization: $serialization
+  • Local storage: $localStorage
+  • Error handling: $errorHandling
+  • Domain use cases: ${leanDomain ? 'omitted (lean mode)' : 'included'}
+  • Project settings are saved in cleanforge.yaml.
 
-🔍 Need help or examples?
-  • Check out our example project: https://github.com/SHREYANSHSK/CleanForge-example
-  • Contains complete API implementation
-  • Shows proper architecture patterns
-  • Includes state management examples
+🚀 Next steps:
+$changeDirectory  • Add a feature: cleanforge feature my_feature
+  • Remove a feature: cleanforge remove my_feature
+  • Review the starter feature in lib/features/home.
 
-🛠️ Common commands:
-  • Create a new feature:
-    mason make cleanforge_feature --feat feature_name
-  • Add more features following the same pattern
-  
-📦 Installed packages:
-  • get: State management
-  • dio: API client
-  • logger: Logging utility
-  • dartz: Functional programming
-  • And more...
-
-💡 For more information:
-  • Github Repo: https://github.com/SHREYANSHSK/cleanforge_bricks
-  • Detail Documentation: https://shreyanshsk.github.io/CleanForge-bricks/
-  • Medium Documentation: https://medium.com/@khandelwal.shreyansh.sk/getting-started-with-cleanforge-bricks-flutter-clean-architecture-made-easy-30aa57e27abb
-  • Example Project: https://github.com/SHREYANSHSK/CleanForge-example
-  • Report issues: https://github.com/SHREYANSHSK/cleanforge_bricks/issues
+📚 Help and examples:
+  • CLI documentation: https://github.com/SHREYANSHSK/cleanforge-cli
+  • Example project: https://github.com/SHREYANSHSK/CleanForge-example
+  • Report issues: https://github.com/SHREYANSHSK/cleanforge-cli/issues
 
 Happy coding! 🚀
 ''');

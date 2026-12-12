@@ -85,6 +85,36 @@ void main() {
           File(p.join(projectDir.path, 'pubspec.yaml')).existsSync(),
           isTrue,
         );
+        final pubspecContent =
+            File(p.join(projectDir.path, 'pubspec.yaml')).readAsStringSync();
+        expect(pubspecContent, contains('flutter_secure_storage: ^9.2.4'));
+        final accessTokenDataSource = File(
+          p.join(
+            projectDir.path,
+            'lib',
+            'features',
+            'home',
+            'data',
+            'datasources',
+            'local',
+            'home_local_datasource.dart',
+          ),
+        ).readAsStringSync();
+        expect(
+          accessTokenDataSource,
+          contains('SecureStorageClient.saveAccessToken(accessToken)'),
+        );
+        final secureStorageClient = File(
+          p.join(
+            projectDir.path,
+            'lib',
+            'common',
+            'resources',
+            'secure_storage_resources',
+            'secure_storage_client.dart',
+          ),
+        ).readAsStringSync();
+        expect(secureStorageClient, contains('FlutterSecureStorage'));
         expect(
           File(p.join(projectDir.path, '.cleanforge', 'config.json'))
               .existsSync(),

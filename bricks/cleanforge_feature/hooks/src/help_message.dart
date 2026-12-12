@@ -1,32 +1,43 @@
 import 'package:mason/mason.dart';
 
 void showFeatureHelpMessage(HookContext context, String featureName) {
-  context.logger
-      .success('\n✨ Feature "$featureName" generated successfully! ✨\n');
+  final state = context.vars['state'] as String? ?? 'getx';
+  final router = context.vars['router'] as String? ?? 'go_router';
+  final leanDomain = context.vars['lean_domain'] as bool? ?? false;
+  final usesBuildRunner = context.vars['uses_build_runner'] as bool? ?? false;
+
+  final wiringDetails = <String>[
+    'Presentation files use the $state stack.',
+    'When present, lib/routes/app_routes.dart and app_router.dart are updated for $router.',
+    if (state == 'cubit' || state == 'bloc')
+      'When present, lib/app/di/service_locator.dart gets the DI registrations.',
+    if (state == 'getx' && router == 'go_router')
+      'A GetX binding is added to the GoRouter route.',
+    'When present, api_endpoints.dart gets a feature endpoint helper.',
+    if (leanDomain)
+      'Domain use cases are omitted because lean mode is enabled.',
+    if (usesBuildRunner)
+      'build_runner is used for generated code when available.',
+  ];
 
   context.logger.info('''
 
-🔍 Need implementation examples?
-  • Check our example project: https://github.com/SHREYANSHSK/CleanForge-example
-  • Shows complete feature implementation
-  • Contains API integration examples
-  • Demonstrates proper state management
+📁 Feature files:
+  • lib/features/$featureName/
+  • Data sources, models, repository, domain, and presentation layers are generated.
+${wiringDetails.map((detail) => '  • $detail').join('\n')}
+  • Settings come from cleanforge.yaml; without it, legacy GetX defaults are used.
 
-🛠️ Generated components:
-  • Data Layer: Models, Repository impl, Data sources
-  • Domain Layer: Entities, Repository interface, Use cases
-  • Presentation Layer: Controller, View, Binding, State
+🚀 Next steps:
+  • Review the generated files and route wiring.
+  • Add another feature: cleanforge feature another_feature
+  • Remove this feature: cleanforge remove $featureName
+    (add --force to skip the confirmation prompt)
 
-💡 Routes are automatically configured:
-  • Check lib/routes/app_router.dart
-  • Use Get.toNamed('/${featureName}') for navigation
-
-📚 For more examples and documentation:
-  • Github Repo: https://github.com/SHREYANSHSK/cleanforge_bricks
-  • Detail Documentation: https://shreyanshsk.github.io/CleanForge-bricks/
-  • Medium Documentation: https://medium.com/@khandelwal.shreyansh.sk/getting-started-with-cleanforge-bricks-flutter-clean-architecture-made-easy-30aa57e27abb
-  • Example Project: https://github.com/SHREYANSHSK/CleanForge-example
-  • Report issues: https://github.com/SHREYANSHSK/cleanforge_bricks/issues
+📚 Help and examples:
+  • CLI documentation: https://github.com/SHREYANSHSK/cleanforge-cli
+  • Example project: https://github.com/SHREYANSHSK/CleanForge-example
+  • Report issues: https://github.com/SHREYANSHSK/cleanforge-cli/issues
 
 Happy coding! 🚀
 ''');
