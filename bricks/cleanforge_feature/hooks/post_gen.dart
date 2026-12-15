@@ -10,6 +10,7 @@ Future<void> run(HookContext context) async {
   final router = (context.vars['router'] as String?)?.trim() ?? 'go_router';
   final leanDomain = context.vars['lean_domain'] as bool? ?? false;
   final usesBuildRunner = context.vars['uses_build_runner'] as bool? ?? false;
+  final generateTests = context.vars['generate_tests'] as bool? ?? true;
 
   if (featureName.isEmpty || projectName.isEmpty) {
     context.logger.err('Error: feat or project_name is missing.');
@@ -23,6 +24,14 @@ Future<void> run(HookContext context) async {
 
   // 1. Select presentation_<state> -> presentation and prune unused ones.
   await _selectPresentationFolder(featurePath, selectedState: state);
+
+  // 1b. Prune unused or disabled feature test files.
+  await _handleFeatureTests(
+    'test/features/$snake',
+    featureSnake: snake,
+    selectedState: state,
+    generateTests: generateTests,
+  );
 
   // 2. Remove domain/usecases if lean_domain is enabled.
   if (leanDomain) {
@@ -410,4 +419,31 @@ String _ensureTrailingCommaBeforeListEnd(
     return '${content.substring(0, insertAt)},${content.substring(insertAt)}';
   }
   return content;
+}
+
+Future<void> _handleFeatureTests(
+  String testDirPath, {
+  required String featureSnake,
+  required String selectedState,
+  required bool generateTests,
+}) async {
+  final testDir = Directory(testDirPath);
+  if (!await testDir.exists()) return;
+  if (!generateTests) {
+    await testDir.delete(recursive: true);
+    return;
+  }
+  final fileByState = <String, String>{
+    'cubit': '${featureSnake}_cubit_test.dart',
+    'bloc': '${featureSnake}_bloc_test.dart',
+    'riverpod': '${featureSnake}_provider_test.dart',
+    'getx': '${featureSnake}_controller_test.dart',
+  };
+  for (final entry in fileByState.entries) {
+    if (entry.key == selectedState) continue;
+    final file = File('$testDirPath/${entry.value}');
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
 }

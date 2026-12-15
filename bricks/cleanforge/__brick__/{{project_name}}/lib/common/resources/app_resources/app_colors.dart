@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 /// This is an example of commonly use colors class file
 class AppColors {
-
   AppColors._();
 
   static const Color primary = Color.fromRGBO(0, 255, 255, 1); // cyan
@@ -30,5 +29,4 @@ class AppColors {
   static const Color white2 = Color.fromRGBO(163, 163, 163, 1);
   static const Color cardBackground = Color(0xFF1A1A1A);
   static const Color transparent = Colors.transparent;
-
 }

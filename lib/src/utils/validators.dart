@@ -3,12 +3,18 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 final _snakeCaseRegex = RegExp(r'^[a-z][a-z0-9_]*$');
+final _camelCaseRegex = RegExp(r'^[a-z][a-zA-Z0-9]*$');
 
 /// Returns `true` if [name] is a valid Dart package / snake_case identifier.
 ///
 /// Must start with a lowercase letter and contain only lowercase letters,
 /// digits, and underscores.
 bool isValidSnakeCase(String name) => _snakeCaseRegex.hasMatch(name);
+
+/// Returns `true` if [name] is a valid camelCase Dart method identifier.
+///
+/// Must start with a lowercase letter and contain only alphanumeric characters.
+bool isValidCamelCase(String name) => _camelCaseRegex.hasMatch(name);
 
 /// Alias for [isValidSnakeCase] for Dart/Flutter package names.
 bool isValidPackageName(String name) => isValidSnakeCase(name);

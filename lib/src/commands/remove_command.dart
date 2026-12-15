@@ -116,7 +116,10 @@ class RemoveCommand extends Command<int> {
         await _formatModifiedFiles(projectDir, modifiedFiles);
       }
 
-      if (config.router == 'auto_route') {
+      final hasPackageConfig = File(
+        p.join(projectDir.path, '.dart_tool', 'package_config.json'),
+      ).existsSync();
+      if (config.router == 'auto_route' && hasPackageConfig) {
         try {
           final result = await Process.run(
             'dart',

@@ -92,7 +92,8 @@ class AppPages {
       expect(reinjected, contains("GetPage(name: '/orders'),"));
     });
 
-    test('stripFeatureBlocks removes all feature blocks cleanly without '
+    test(
+        'stripFeatureBlocks removes all feature blocks cleanly without '
         'affecting neighboring features', () {
       const source = '''
 // [CLEANFORGE:auth:START]
@@ -140,9 +141,10 @@ class AppPages {
       final tempDir =
           Directory.systemTemp.createTempSync('cleanforge_wiring_dir_');
       try {
-        final routesFile = File(p.join(tempDir.path, 'routes', 'app_routes.dart'))
-          ..createSync(recursive: true)
-          ..writeAsStringSync('''
+        final routesFile =
+            File(p.join(tempDir.path, 'routes', 'app_routes.dart'))
+              ..createSync(recursive: true)
+              ..writeAsStringSync('''
 class AppRoutes {
   static const home = '/home';
   // [CLEANFORGE:orders:START]

@@ -25,7 +25,8 @@ class RChipTheme {
     labelStyle: const TextStyle(color: AppColors.white),
     backgroundColor: AppColors.black6,
     selectedColor: AppColors.primary,
-    padding: EdgeInsets.symmetric(horizontal: AppSizes.h12, vertical: AppSizes.v8),
+    padding:
+        EdgeInsets.symmetric(horizontal: AppSizes.h12, vertical: AppSizes.v8),
     checkmarkColor: AppColors.black,
     shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.r8),

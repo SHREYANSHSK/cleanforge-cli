@@ -102,8 +102,7 @@ class RTextFormFieldTheme {
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide:
-          BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.w1),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSizes.r8),
@@ -119,8 +118,7 @@ class RTextFormFieldTheme {
     ),
     disabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide:
-          BorderSide(color: AppColors.white2, width: AppSizes.w1),
+      borderSide: BorderSide(color: AppColors.white2, width: AppSizes.w1),
     ),
   );
 

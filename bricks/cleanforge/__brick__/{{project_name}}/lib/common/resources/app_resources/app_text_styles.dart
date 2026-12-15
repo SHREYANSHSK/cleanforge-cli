@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:{{package_name}}/common/resources/app_resources/app_sizes.dart';
 import 'package:{{package_name}}/common/resources/app_resources/app_colors.dart';
 
-
 final TextStyle jetBrainsMono = GoogleFonts.jetBrainsMono(
   fontSize: AppSizes.f14,
 );
@@ -11,7 +10,6 @@ final TextStyle jetBrainsMono = GoogleFonts.jetBrainsMono(
 final TextStyle inter = GoogleFonts.inter(
   fontSize: AppSizes.f14,
 );
-
 
 class AppTextStyles {
   AppTextStyles._();
@@ -62,7 +60,6 @@ class AppTextStyles {
         fontWeight: fontWeight,
         color: _defaultFontColor,
       );
-
 
   /// jetBrainsMono text styles
   static final jetBExtraExtraLargeBold = jetBrainsMono(
@@ -140,7 +137,7 @@ class AppTextStyles {
     fontWeight: extraBold,
   );
 
-    static final jetBExtraExtraLargeLight = jetBrainsMono(
+  static final jetBExtraExtraLargeLight = jetBrainsMono(
     fontSize: extraExtraLargeFontSize,
     fontWeight: light,
   );
@@ -222,7 +219,7 @@ class AppTextStyles {
     fontSize: extraLargeFontSize,
     fontWeight: light,
   );
-  static final jetBNormalMediumLight= jetBrainsMono(
+  static final jetBNormalMediumLight = jetBrainsMono(
     fontSize: defaultFontSize,
     fontWeight: light,
   );
@@ -669,5 +666,4 @@ class AppTextStyles {
     fontSize: microFontSize,
     fontWeight: extraLight,
   );
-
 }

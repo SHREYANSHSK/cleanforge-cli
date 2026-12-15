@@ -27,6 +27,13 @@ Future<void> run(HookContext context) async {
     selectedState: state,
   );
 
+  // 1b. Clean up unused home test files for unselected state management stacks.
+  await _pruneUnusedFeatureTests(
+    '${projectDir.path}/test/features/home',
+    featureSnake: 'home',
+    selectedState: state,
+  );
+
   // 2. Clean up unused DI files.
   final isBlocFamily = state == 'cubit' || state == 'bloc';
   if (!isBlocFamily) {
@@ -246,5 +253,22 @@ Future<void> _renameFileIfExists(String fromPath, String toPath) async {
       await to.delete();
     }
     await from.rename(toPath);
+  }
+}
+
+Future<void> _pruneUnusedFeatureTests(
+  String testDirPath, {
+  required String featureSnake,
+  required String selectedState,
+}) async {
+  final suffixByState = <String, String>{
+    'cubit': '${featureSnake}_cubit_test.dart',
+    'bloc': '${featureSnake}_bloc_test.dart',
+    'riverpod': '${featureSnake}_provider_test.dart',
+    'getx': '${featureSnake}_controller_test.dart',
+  };
+  for (final entry in suffixByState.entries) {
+    if (entry.key == selectedState) continue;
+    await _deleteFileIfExists('$testDirPath/${entry.value}');
   }
 }

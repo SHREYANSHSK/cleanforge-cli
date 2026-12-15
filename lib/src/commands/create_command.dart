@@ -415,7 +415,7 @@ class CreateCommand extends Command<int> {
     );
 
     final leanDomain = _logger.confirm(
-      'Use lean domain layer without UseCase classes?',
+      'Use lean domain layer without UseCase classes? (Default: No)',
       defaultValue: false,
     );
 

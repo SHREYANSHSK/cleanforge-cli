@@ -51,8 +51,8 @@ Future<void> run(HookContext context) async {
   try {
     final configFile = File('.cleanforge/config.json');
     if (await configFile.exists()) {
-      final config = jsonDecode(await configFile.readAsString())
-          as Map<String, dynamic>;
+      final config =
+          jsonDecode(await configFile.readAsString()) as Map<String, dynamic>;
       if (projectName.isEmpty) {
         projectName = (config['project_name'] as String?)?.trim() ?? '';
       }
@@ -144,7 +144,7 @@ Future<void> run(HookContext context) async {
 }
 
 String _extractYamlValue(String yaml, String key) {
-  final match = RegExp('^\\s*$key:\\s*([^#\\r\\n]+)', multiLine: true)
-      .firstMatch(yaml);
+  final match =
+      RegExp('^\\s*$key:\\s*([^#\\r\\n]+)', multiLine: true).firstMatch(yaml);
   return match == null ? '' : match.group(1)!.trim();
 }

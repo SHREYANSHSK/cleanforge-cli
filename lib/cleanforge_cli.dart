@@ -1,8 +1,13 @@
+export 'src/ast/ast_code_injector.dart';
+export 'src/ast/method_signature.dart';
 export 'src/command_runner.dart';
 export 'src/commands/create_command.dart';
 export 'src/commands/feature_command.dart';
+export 'src/commands/method_command.dart';
 export 'src/commands/remove_command.dart';
 export 'src/config/cleanforge_config.dart';
+export 'src/generators/method_slice_generator.dart';
+export 'src/utils/dart_tool_runner.dart';
 export 'src/utils/flutter_sdk_manager.dart';
 export 'src/utils/validators.dart';
 export 'src/version.dart';

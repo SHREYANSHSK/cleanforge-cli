@@ -10,7 +10,9 @@ import 'package:{{package_name}}/app/di/app_binding.dart';
 import 'package:{{package_name}}/common/core/theme/theme.dart';
 import 'package:{{package_name}}/common/core/theme/theme_controller.dart';
 import 'package:{{package_name}}/common/resources/app_resources/app_sizes.dart';
+{{#is_auto_route}}
 import 'package:{{package_name}}/common/core/utils/navigator_observer/app_navigator_observer.dart';
+{{/is_auto_route}}
 import 'package:{{package_name}}/routes/app_router.dart';
 
 
@@ -19,6 +21,13 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    {{#is_getx}}
+{{#is_auto_route}}
+    final routerConfig = AppRouter.instance.config(
+      navigatorObservers: () => <NavigatorObserver>[AppNavigatorObserver()],
+    );
+{{/is_auto_route}}
+{{/is_getx}}
     return ToastificationWrapper(
       child: ScreenUtilInit(
         designSize: AppSizes.designSize,
@@ -38,9 +47,10 @@ class App extends StatelessWidget {
                   AppRouter.router.routeInformationProvider,
 {{/is_go_router}}
 {{#is_auto_route}}
-              routerConfig: AppRouter.instance.config(
-                navigatorObservers: () => [AppNavigatorObserver()],
-              ),
+              routeInformationParser: routerConfig.routeInformationParser,
+              routeInformationProvider: routerConfig.routeInformationProvider,
+              routerDelegate: routerConfig.routerDelegate,
+              backButtonDispatcher: routerConfig.backButtonDispatcher,
 {{/is_auto_route}}
               useInheritedMediaQuery: true,
               theme: AppTheme.lightTheme,

@@ -16,7 +16,8 @@ class RTextButtonTheme {
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
       iconSize: AppSizes.h16,
-      textStyle: AppTextStyles.interMediumRegular.copyWith(color: AppColors.black),
+      textStyle:
+          AppTextStyles.interMediumRegular.copyWith(color: AppColors.black),
     ),
   );
 
@@ -30,7 +31,8 @@ class RTextButtonTheme {
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
       iconSize: AppSizes.h16,
-      textStyle: AppTextStyles.interMediumRegular.copyWith(color: AppColors.white),
+      textStyle:
+          AppTextStyles.interMediumRegular.copyWith(color: AppColors.white),
     ),
   );
 }

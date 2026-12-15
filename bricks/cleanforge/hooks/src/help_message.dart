@@ -34,6 +34,7 @@ void showHelpMessage(HookContext context) {
 
 🚀 Next steps:
 $changeDirectory  • Add a feature: cleanforge feature my_feature
+  • Add a method: cleanforge method my_feature getItems
   • Remove a feature: cleanforge remove my_feature
   • Review the starter feature in lib/features/home.
 

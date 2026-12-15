@@ -2,6 +2,16 @@
 
 All notable changes to the CleanForge CLI project are documented in this file.
 
+## [Unreleased]
+
+### Added
+- `cleanforge method <feature_name> <method_name>` command for AST-based vertical-slice method evolution across Data, Domain, Presentation, and Tests (`--return`, `--params`, `--http`, `--dry-run`, `--interactive`).
+- `cleanforge feature` flags: `--tests` / `--no-tests` (default `true`), `--skip-existing`, and `--dry-run`.
+- Paired unit test generation for `home` and added features.
+
+### Changed
+- Stored access tokens with `flutter_secure_storage` in `SecureStorageClient`.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

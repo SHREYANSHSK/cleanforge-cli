@@ -27,6 +27,22 @@ class FeatureCommand extends Command<int> {
         negatable: true,
         defaultsTo: false,
         help: 'Override lean_domain setting for this feature.',
+      )
+      ..addFlag(
+        'tests',
+        negatable: true,
+        defaultsTo: true,
+        help: 'Generate paired unit tests for the feature.',
+      )
+      ..addFlag(
+        'skip-existing',
+        negatable: false,
+        help: 'Do not overwrite existing files in the feature directory.',
+      )
+      ..addFlag(
+        'dry-run',
+        negatable: false,
+        help: 'Preview files and wiring changes without writing to disk.',
       );
   }
 
@@ -94,6 +110,24 @@ class FeatureCommand extends Command<int> {
       config = config.copyWith(leanDomain: results['lean'] as bool);
     }
 
+    final generateTests = results['tests'] as bool;
+    final skipExisting = results['skip-existing'] as bool;
+    final dryRun = results['dry-run'] as bool;
+
+    if (dryRun) {
+      return _runDryRun(
+        projectDir: projectDir,
+        featureName: featureName,
+        config: config,
+        generateTests: generateTests,
+        skipExisting: skipExisting,
+      );
+    }
+
+    final conflictResolution = skipExisting
+        ? FileConflictResolution.skip
+        : FileConflictResolution.overwrite;
+
     final progress = _logger.progress('Scaffolding feature $featureName...');
     try {
       final generator =
@@ -104,6 +138,7 @@ class FeatureCommand extends Command<int> {
       var vars = <String, dynamic>{
         ...config.toMasonVars(),
         'feat': featureName,
+        'generate_tests': generateTests,
       };
 
       await generator.hooks.preGen(
@@ -115,7 +150,7 @@ class FeatureCommand extends Command<int> {
       await generator.generate(
         target,
         vars: vars,
-        fileConflictResolution: FileConflictResolution.overwrite,
+        fileConflictResolution: conflictResolution,
         logger: _logger,
       );
 
@@ -131,6 +166,107 @@ class FeatureCommand extends Command<int> {
       _logger.err('$e');
       _logger.detail('$stackTrace');
       return ExitCode.software.code;
+    }
+  }
+
+  Future<int> _runDryRun({
+    required Directory projectDir,
+    required String featureName,
+    required CleanforgeConfig config,
+    required bool generateTests,
+    required bool skipExisting,
+  }) async {
+    final tempDir = Directory.systemTemp.createTempSync('cleanforge_dry_run_');
+    final originalCwd = Directory.current;
+    try {
+      // Copy minimal project metadata so pre_gen and post_gen behave accurately.
+      for (final rel in ['pubspec.yaml', 'cleanforge.yaml']) {
+        final src = File(p.join(projectDir.path, rel));
+        if (src.existsSync()) {
+          File(p.join(tempDir.path, rel))
+            ..createSync(recursive: true)
+            ..writeAsStringSync(src.readAsStringSync());
+        }
+      }
+
+      final generator =
+          await MasonGenerator.fromBundle(cleanforgeFeatureBundle);
+      await ensureHookDependencies(generator);
+
+      var vars = <String, dynamic>{
+        ...config.toMasonVars(),
+        'feat': featureName,
+        'generate_tests': generateTests,
+        'uses_build_runner': false,
+      };
+
+      Directory.current = tempDir;
+      await generator.hooks.preGen(
+        vars: vars,
+        workingDirectory: tempDir.path,
+        onVarsChanged: (updatedVars) => vars = updatedVars,
+      );
+
+      await generator.generate(
+        DirectoryGeneratorTarget(tempDir),
+        vars: vars,
+        fileConflictResolution: FileConflictResolution.overwrite,
+        logger: Logger(level: Level.quiet),
+      );
+
+      await generator.hooks.postGen(
+        vars: vars,
+        workingDirectory: tempDir.path,
+      );
+
+      _logger.info(
+        'Dry run preview for feature "$featureName" (no files written):',
+      );
+      final generatedFiles = tempDir
+          .listSync(recursive: true)
+          .whereType<File>()
+          .map((f) => p.relative(f.path, from: tempDir.path))
+          .where((rel) => rel != 'pubspec.yaml' && rel != 'cleanforge.yaml')
+          .toList()
+        ..sort();
+
+      for (final rel in generatedFiles) {
+        final destFile = File(p.join(projectDir.path, rel));
+        final exists = destFile.existsSync();
+        final action =
+            exists ? (skipExisting ? 'SKIP (exists)' : 'OVERWRITE') : 'CREATE';
+        _logger.info('  [$action] $rel');
+      }
+
+      _logger.info('Planned wiring updates:');
+      for (final rel in [
+        p.join('lib', 'routes', 'app_routes.dart'),
+        p.join('lib', 'routes', 'app_router.dart'),
+        if (config.state == 'cubit' || config.state == 'bloc')
+          p.join('lib', 'app', 'di', 'service_locator.dart'),
+        p.join(
+          'lib',
+          'common',
+          'resources',
+          'network_resources',
+          'api_endpoints.dart',
+        ),
+      ]) {
+        if (File(p.join(projectDir.path, rel)).existsSync()) {
+          _logger.info('  [UPDATE] $rel');
+        }
+      }
+
+      return ExitCode.success.code;
+    } catch (e, stackTrace) {
+      _logger.err('Dry run failed: $e');
+      _logger.detail('$stackTrace');
+      return ExitCode.software.code;
+    } finally {
+      Directory.current = originalCwd;
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
     }
   }
 }

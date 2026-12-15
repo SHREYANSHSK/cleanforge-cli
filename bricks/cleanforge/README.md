@@ -4,7 +4,7 @@ This brick scaffolds a Clean Architecture Flutter project and writes the configu
 
 ## Features
 
-- Generates `lib/app`, `lib/common`, `lib/features/home`, and `lib/routes`.
+- Generates `lib/app`, `lib/common`, `lib/features/home`, `lib/routes`, and paired unit tests under `test/features/home`.
 - Generates a selected presentation variant: Cubit, Bloc, Riverpod, or GetX.
 - Selects GoRouter or AutoRoute.
 - Selects Dio or HTTP and one serialization strategy.

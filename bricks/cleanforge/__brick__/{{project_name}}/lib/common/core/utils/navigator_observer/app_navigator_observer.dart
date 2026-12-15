@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 
 class AppNavigatorObserver extends NavigatorObserver {
-  
   final List<String> navigationPath = [];
 
   @override
@@ -17,7 +16,6 @@ class AppNavigatorObserver extends NavigatorObserver {
         '\nNavigation Path: ${navigationPath.join(' -> ')}');
   }
 
-
   @override
   void didPop(Route route, Route? previousRoute) {
     super.didPop(route, previousRoute);
@@ -29,7 +27,6 @@ class AppNavigatorObserver extends NavigatorObserver {
         '\nNavigation Path: ${navigationPath.join(' -> ')}');
   }
 
-
   @override
   void didReplace({Route? newRoute, Route? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
@@ -40,14 +37,16 @@ class AppNavigatorObserver extends NavigatorObserver {
       navigationPath.add(newRoute!.settings.name!);
     }
 
-    Log.info('Replaced Route: ${oldRoute?.settings.name} with ${newRoute?.settings.name}'
+    Log.info(
+        'Replaced Route: ${oldRoute?.settings.name} with ${newRoute?.settings.name}'
         '\nNavigation Path: ${navigationPath.join(' -> ')}');
   }
 
   @override
   void didRemove(Route route, Route? previousRoute) {
     super.didRemove(route, previousRoute);
-    if (route.settings.name != null && navigationPath.contains(route.settings.name)) {
+    if (route.settings.name != null &&
+        navigationPath.contains(route.settings.name)) {
       navigationPath.remove(route.settings.name);
     }
     Log.info('Removed Route: ${route.settings.name}'

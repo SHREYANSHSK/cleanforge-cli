@@ -11,7 +11,8 @@ class LocalClient {
   static Box<dynamic> get _instance {
     final box = _box;
     if (box == null || !box.isOpen) {
-      throw StateError('LocalClient.init() must be called before accessing storage.');
+      throw StateError(
+          'LocalClient.init() must be called before accessing storage.');
     }
     return box;
   }

@@ -1,4 +1,3 @@
-
 /// This keys are used to access the data from local storage
 class LocalKeys {
   static const String fcmToken = 'fcmToken';

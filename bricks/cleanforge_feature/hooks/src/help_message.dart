@@ -29,7 +29,8 @@ ${wiringDetails.map((detail) => '  • $detail').join('\n')}
   • Settings come from cleanforge.yaml; without it, legacy GetX defaults are used.
 
 🚀 Next steps:
-  • Review the generated files and route wiring.
+  • Review the generated files, tests, and route wiring.
+  • Add a method: cleanforge method $featureName getItems
   • Add another feature: cleanforge feature another_feature
   • Remove this feature: cleanforge remove $featureName
     (add --force to skip the confirmation prompt)

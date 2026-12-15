@@ -16,7 +16,6 @@ class RDropdownMenuTheme {
           borderRadius: BorderRadius.circular(AppSizes.r8),
         ),
       ),
-
       side: WidgetStateProperty.all<BorderSide>(
         const BorderSide(color: AppColors.white2),
       ),

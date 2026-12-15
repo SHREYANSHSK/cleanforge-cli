@@ -2,6 +2,14 @@
 
 All notable changes to the "cleanforge_feature" brick will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Paired unit test templates under `test/features/<feat>/`.
+
+### Changed
+- Updated `help_message.dart` next steps to include `cleanforge method`.
+
 ## [1.0.1+2] - 2026-12-12
 
 ### Added

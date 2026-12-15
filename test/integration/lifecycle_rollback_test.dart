@@ -12,7 +12,8 @@ class _MockPubUpdater extends Mock implements PubUpdater {}
 
 Future<bool> _hasFlutterCli() async {
   try {
-    final result = await Process.run('flutter', ['--version'], runInShell: true);
+    final result =
+        await Process.run('flutter', ['--version'], runInShell: true);
     return result.exitCode == 0;
   } catch (_) {
     return false;
@@ -60,7 +61,8 @@ void main() {
         const featureName = 'orders';
         final projectDir = Directory(p.join(tempDir.path, projectName));
 
-        if (!await _hasFlutterCli()) {
+        final hasFlutter = await _hasFlutterCli();
+        if (!hasFlutter) {
           projectDir.createSync(recursive: true);
         }
 
@@ -73,6 +75,7 @@ void main() {
           'production',
           '--flutter-version',
           '3.50.2',
+          if (!hasFlutter) '--yes',
           '--no-interactive',
         ]);
         expect(createCode, equals(ExitCode.success.code));
@@ -111,12 +114,14 @@ void main() {
         );
         expect(ordersFeatureDir.existsSync(), isTrue);
         expect(
-          File(p.join(ordersFeatureDir.path, 'presentation', 'pages', 'orders_page.dart'))
+          File(p.join(ordersFeatureDir.path, 'presentation', 'pages',
+                  'orders_page.dart'))
               .existsSync(),
           isTrue,
         );
         expect(
-          File(p.join(ordersFeatureDir.path, 'presentation', 'cubit', 'orders_cubit.dart'))
+          File(p.join(ordersFeatureDir.path, 'presentation', 'cubit',
+                  'orders_cubit.dart'))
               .existsSync(),
           isTrue,
         );

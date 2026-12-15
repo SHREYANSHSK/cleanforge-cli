@@ -474,7 +474,7 @@ void main() {
         ).thenReturn('fpdart');
         when(
           () => logger.confirm(
-            'Use lean domain layer without UseCase classes?',
+            'Use lean domain layer without UseCase classes? (Default: No)',
             defaultValue: any(named: 'defaultValue'),
           ),
         ).thenReturn(true);

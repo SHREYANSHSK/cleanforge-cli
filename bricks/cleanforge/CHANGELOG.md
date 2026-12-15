@@ -2,6 +2,15 @@
 
 All notable changes to the "cleanforge" brick will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Paired unit tests for the starter `home` feature under `test/features/home/`.
+
+### Changed
+- Stored access tokens with `flutter_secure_storage` in `SecureStorageClient`.
+- Updated `help_message.dart` next steps to include `cleanforge method`.
+
 ## [2.0.0] - 2026-12-12
 
 ### Added

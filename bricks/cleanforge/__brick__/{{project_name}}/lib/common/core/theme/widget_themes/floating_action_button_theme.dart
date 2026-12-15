@@ -7,7 +7,7 @@ class RFloatingActionButtonTheme {
 
   /// Theme configuration for FloatingActionButton in light mode.
   static FloatingActionButtonThemeData lightFloatingActionButtonTheme =
-  FloatingActionButtonThemeData(
+      FloatingActionButtonThemeData(
     backgroundColor: AppColors.primary,
     foregroundColor: AppColors.black,
     disabledElevation: 0,
@@ -19,7 +19,7 @@ class RFloatingActionButtonTheme {
 
   /// Theme configuration for FloatingActionButton in dark mode.
   static FloatingActionButtonThemeData darkFloatingActionButtonTheme =
-  FloatingActionButtonThemeData(
+      FloatingActionButtonThemeData(
     backgroundColor: AppColors.primary,
     foregroundColor: AppColors.black,
     disabledElevation: 0,

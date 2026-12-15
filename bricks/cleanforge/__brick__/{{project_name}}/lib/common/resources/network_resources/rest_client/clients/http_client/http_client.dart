@@ -19,7 +19,8 @@ class HttpClient extends RestClient {
   final String _baseUrl;
 
   Uri _buildUri(String uri, Map<String, dynamic>? queryParameters) {
-    final base = uri.startsWith('http') ? Uri.parse(uri) : Uri.parse('$_baseUrl$uri');
+    final base =
+        uri.startsWith('http') ? Uri.parse(uri) : Uri.parse('$_baseUrl$uri');
     if (queryParameters == null || queryParameters.isEmpty) return base;
     return base.replace(
       queryParameters: {
@@ -55,7 +56,8 @@ class HttpClient extends RestClient {
   }
 
   dynamic _decodeResponse(http.Response response) {
-    Log.verbose('API Response (${response.statusCode}) ${response.request?.url}');
+    Log.verbose(
+        'API Response (${response.statusCode}) ${response.request?.url}');
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return null;
       return jsonDecode(response.body);
@@ -169,7 +171,8 @@ class HttpClient extends RestClient {
   }) async {
     if (!await _ensureConnected()) return null;
     if (formData is! http.MultipartRequest) {
-      throw ArgumentError('HttpClient.upload expects an http.MultipartRequest.');
+      throw ArgumentError(
+          'HttpClient.upload expects an http.MultipartRequest.');
     }
     final headers = await _buildHeaders(null, null);
     formData.headers.addAll(headers);

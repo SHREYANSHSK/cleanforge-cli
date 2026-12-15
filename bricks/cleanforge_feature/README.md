@@ -4,7 +4,7 @@ This brick generates one Clean Architecture feature module and reversibly wires 
 
 ## Features
 
-- Generates `data`, `domain`, and `presentation` layers under `lib/features/<feat>`.
+- Generates `data`, `domain`, and `presentation` layers under `lib/features/<feat>` and paired unit tests under `test/features/<feat>`.
 - Adds local and remote datasources, models, repository implementations, entities, repository interfaces, and optional UseCases.
 - Generates the presentation variant selected by `state`: Cubit, Bloc, Riverpod, or GetX.
 - Wires routes and imports in `lib/routes/app_routes.dart` and `lib/routes/app_router.dart`.
@@ -57,6 +57,7 @@ lib/features/<feat>/
       pages/
       widgets/
       state or controller/bloc/cubit files
+test/features/<feat>/     # paired unit tests (omit with --no-tests)
 ```
 
 ## Scoped wiring
@@ -83,6 +84,8 @@ The post-generation hook:
 ```bash
 cleanforge feature orders
 cleanforge feature --name orders --lean
+cleanforge feature orders --no-tests --skip-existing
+cleanforge feature orders --dry-run
 ```
 
 The CLI validates the feature name as snake_case and refuses to run outside a Dart/Flutter project root. A missing `cleanforge.yaml` produces a legacy GetX warning and continues with defaults.
