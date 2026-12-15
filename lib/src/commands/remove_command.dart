@@ -129,10 +129,10 @@ class RemoveCommand extends Command<int> {
           );
           if (result.exitCode != 0) {
             progress.fail(
-              '⚠️ Feature removed, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
+              'Feature removed, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
             );
             _logger.err(
-              '⚠️ build_runner exited with code ${result.exitCode}: '
+              'build_runner exited with code ${result.exitCode}: '
               '${result.stderr}',
             );
             return ExitCode.software.code;
@@ -140,9 +140,9 @@ class RemoveCommand extends Command<int> {
           _logger.info('Updated generated auto_route files.');
         } on ProcessException catch (e) {
           progress.fail(
-            '⚠️ Feature removed, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
+            'Feature removed, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
           );
-          _logger.err('⚠️ Failed to run build_runner: $e');
+          _logger.err('Failed to run build_runner: $e');
           return ExitCode.software.code;
         }
       }

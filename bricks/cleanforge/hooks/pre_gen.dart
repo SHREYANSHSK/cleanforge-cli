@@ -175,7 +175,7 @@ Future<void> _handleNewProject(
       if (exitCode != 0) {
         if (exitCode == 69) {
           context.logger.warn(
-              '⚠️ flutter create hit a pub/network error (exit 69). Retrying with --no-pub...');
+              'flutter create hit a pub/network error (exit 69). Retrying with --no-pub...');
           final offlineResult = await Process.run(
             executable,
             [...createArgs, '--no-pub'],
@@ -201,8 +201,8 @@ Future<void> _handleNewProject(
       exit(1);
     }
   } else {
-    context.logger.warn(
-        '⚠️ Folder "$projectName" already exists. Skipping flutter create.');
+    context.logger
+        .warn('Folder "$projectName" already exists. Skipping flutter create.');
   }
 
   await _createConfig(context, projectName, stateManagement, flutterVersion);
@@ -236,7 +236,7 @@ Future<String> _handleExistingProject(
     }
   } catch (e) {
     context.logger.warn(
-        '⚠️ Could not read package name from pubspec.yaml, using default: $packageName');
+        'Could not read package name from pubspec.yaml, using default: $packageName');
   }
 
   await _createConfig(

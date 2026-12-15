@@ -8,6 +8,10 @@ All notable changes to the CleanForge CLI project are documented in this file.
 - `cleanforge method <feature_name> <method_name>` command for AST-based vertical-slice method evolution across Data, Domain, Presentation, and Tests (`--return`, `--params`, `--http`, `--dry-run`, `--interactive`).
 - `cleanforge feature` flags: `--tests` / `--no-tests` (default `true`), `--skip-existing`, and `--dry-run`.
 - Paired unit test generation for `home` and added features.
+- `AiRulesGenerator` to render stack-aware `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, and `.agents/skills/cleanforge/SKILL.md`.
+- `cleanforge sync-rules [--force]` command to generate or refresh AI agent rule files from `cleanforge.yaml`.
+- `--ai-rules` / `--no-ai-rules` flag on `cleanforge create` (default `true`).
+- Structured `// TODO(ai):` logic anchors in `bricks/cleanforge_feature` templates and `MethodSliceGenerator`.
 
 ### Changed
 - Stored access tokens with `flutter_secure_storage` in `SecureStorageClient`.

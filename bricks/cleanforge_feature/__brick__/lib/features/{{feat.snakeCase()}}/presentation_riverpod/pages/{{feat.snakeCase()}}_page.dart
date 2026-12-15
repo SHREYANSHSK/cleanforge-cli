@@ -17,6 +17,7 @@ class {{feat.pascalCase()}}Page extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final featureState = ref.watch({{feat.camelCase()}}Provider);
 
+    // TODO(ai): Build UI widgets for initial, loading, loaded, and error states.
     return Scaffold(
       appBar: AppBar(
         title: const Text('{{feat.pascalCase()}}'),

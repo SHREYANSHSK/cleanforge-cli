@@ -20,6 +20,7 @@ CleanForge is a standalone Dart CLI that wraps the `cleanforge` and `cleanforge_
 - Safe feature removal that deletes feature files and strips only that feature's scoped wiring.
 - AST-based vertical-slice method evolution (`cleanforge method`) across Data, Domain, Presentation, and Tests.
 - Paired unit test generation for `home` and added features.
+- Stack-aware AI coding agent guardrails (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, `.agents/skills/cleanforge/SKILL.md`) via `cleanforge create` and `cleanforge sync-rules`, plus `// TODO(ai):` anchors in generated slices.
 
 ## Installation
 
@@ -76,6 +77,7 @@ cleanforge create my_app --preset production --flutter-version 3.50.2 --no-inter
 | `--local-storage` | `none`, `shared_preferences`, `hive_ce` | Chooses local storage. |
 | `--error-handling` | `result`, `fpdart` | Chooses the error abstraction. |
 | `--lean` / `--no-lean` | Boolean | Omits or includes domain UseCase classes. |
+| `--ai-rules` / `--no-ai-rules` | Boolean | Generates or skips AI agent rule files (default: `true`). |
 | `--interactive` / `--no-interactive` | Boolean | Controls the setup wizard when no preset is supplied. |
 | `--yes`, `-y` | Boolean | Explicitly overrides an existing project folder without prompting. |
 | `--mode`, `-m` | `new_project`, `existing_project` | Creates a folder or adds CleanForge to an existing project. |
@@ -171,6 +173,21 @@ cleanforge --% method orders fetchOrders --return "List<Order>" --params "String
 | `--dry-run` | Previews planned AST edits without writing to disk. |
 | `--interactive` / `--no-interactive` | Prompts for return type when `--return` is omitted (default: `true`). |
 
+## Sync AI agent rules
+
+Generate or refresh stack-aware AI coding agent rule files (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, and `.agents/skills/cleanforge/SKILL.md`) from `cleanforge.yaml`:
+
+```bash
+cleanforge sync-rules
+cleanforge sync-rules --force
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `--force`, `-f` | Overwrite existing AI agent rule files without prompting. |
+
+Generated feature slices and `cleanforge method` edits also include structured `// TODO(ai):` anchors in Entities, Models, DataSources, Pages, and unit tests.
+
 ## Remove a feature
 
 ```bash
@@ -229,6 +246,7 @@ The test suite covers:
 - Create -> feature -> remove lifecycle and scoped wiring rollback.
 - Generated feature file and route/DI/endpoint parity.
 - AST-based vertical-slice method evolution across Data, Domain, Presentation, and Tests.
+- Stack-aware AI rule generation, `sync-rules`, `--no-ai-rules`, and `// TODO(ai):` anchor syntax validation.
 
 ## Development
 
@@ -265,6 +283,8 @@ dart test test/wiring/scoped_wiring_test.dart
 dart test test/command_runner_test.dart
 dart test test/integration/lifecycle_rollback_test.dart
 dart test test/integration/scaffolding_parity_test.dart
+dart test test/ai/ai_rules_generator_test.dart
+dart test test/integration/ai_guardrails_test.dart
 ```
 
 Brick documentation:

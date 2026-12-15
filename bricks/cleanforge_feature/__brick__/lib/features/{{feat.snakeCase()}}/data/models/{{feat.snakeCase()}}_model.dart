@@ -1,6 +1,7 @@
 {{#is_dart3_serialization}}
 import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/entities/{{feat.snakeCase()}}_entity.dart';
 
+// TODO(ai): Mirror domain fields, implement JSON serialization, and map fields in toEntity().
 class {{feat.pascalCase()}}Model extends {{feat.pascalCase()}}Entity {
   {{feat.pascalCase()}}Model({
     required super.id,
@@ -36,6 +37,7 @@ import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/entities/{
 part '{{feat.snakeCase()}}_model.freezed.dart';
 part '{{feat.snakeCase()}}_model.g.dart';
 
+// TODO(ai): Mirror domain fields, implement JSON serialization, and map fields in toEntity().
 @freezed
 abstract class {{feat.pascalCase()}}Model with _${{feat.pascalCase()}}Model {
   const {{feat.pascalCase()}}Model._();
@@ -64,6 +66,7 @@ import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/entities/{
 part '{{feat.snakeCase()}}_model.g.dart';
 
 @JsonSerializable()
+// TODO(ai): Mirror domain fields, implement JSON serialization, and map fields in toEntity().
 class {{feat.pascalCase()}}Model extends {{feat.pascalCase()}}Entity {
   {{feat.pascalCase()}}Model({
     required super.id,

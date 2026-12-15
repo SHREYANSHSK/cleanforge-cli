@@ -114,10 +114,10 @@ Future<void> run(HookContext context) async {
       );
       if (pubResult.exitCode != 0) {
         context.logger
-            .warn('⚠️ flutter pub get exited with ${pubResult.exitCode}');
+            .warn(' flutter pub get exited with ${pubResult.exitCode}');
       }
     } catch (e) {
-      context.logger.warn('⚠️ flutter pub get failed: $e');
+      context.logger.warn(' flutter pub get failed: $e');
     }
 
     if (usesBuildRunner) {
@@ -130,11 +130,10 @@ Future<void> run(HookContext context) async {
           workingDirectory: projectDir.path,
         );
         if (brResult.exitCode != 0) {
-          context.logger
-              .warn('⚠️ build_runner exited with ${brResult.exitCode}');
+          context.logger.warn('build_runner exited with ${brResult.exitCode}');
         }
       } catch (e) {
-        context.logger.warn('⚠️ build_runner failed: $e');
+        context.logger.warn('build_runner failed: $e');
       }
     }
   }
@@ -152,7 +151,7 @@ Future<void> run(HookContext context) async {
       context.logger.success('Dart fixes applied successfully');
     } else {
       context.logger.warn(
-        '⚠️ Dart fix completed with warnings: ${fixResult.stderr}',
+        'Dart fix completed with warnings: ${fixResult.stderr}',
       );
     }
 

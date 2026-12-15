@@ -6,9 +6,10 @@ All notable changes to the "cleanforge_feature" brick will be documented in this
 
 ### Added
 - Paired unit test templates under `test/features/<feat>/`.
+- Structured `// TODO(ai):` logic anchors in Entity, Model, Remote/Local DataSource, and Page templates.
 
 ### Changed
-- Updated `help_message.dart` next steps to include `cleanforge method`.
+- Updated `help_message.dart` next steps to include `cleanforge method` and `// TODO(ai):` anchor guidance.
 
 ## [1.0.1+2] - 2026-12-12
 

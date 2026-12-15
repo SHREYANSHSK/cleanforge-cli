@@ -18,6 +18,7 @@ class {{feat.pascalCase()}}Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // TODO(ai): Build UI widgets for initial, loading, loaded, and error states.
     return BlocProvider<{{feat.pascalCase()}}Bloc>(
       create: (_) =>
           sl<{{feat.pascalCase()}}Bloc>()..add(const Fetch{{feat.pascalCase()}}DataEvent()),

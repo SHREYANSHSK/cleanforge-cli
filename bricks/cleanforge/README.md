@@ -12,7 +12,7 @@ This brick scaffolds a Clean Architecture Flutter project and writes the configu
 - Stores access tokens with `flutter_secure_storage`, independently of the selected local-storage backend.
 - Selects Result or `fpdart` error handling.
 - Supports lean domain generation by omitting UseCase classes.
-- Writes `cleanforge.yaml` and `.cleanforge/config.json`.
+- Writes `cleanforge.yaml` and `.cleanforge/config.json` (and AI agent rule files when enabled via `cleanforge create` / `cleanforge sync-rules`).
 - Writes `.fvmrc` for pinned Flutter SDKs.
 - Maps Flutter versions to Dart SDK constraints.
 - Runs `flutter pub get`, optional `build_runner`, `dart fix --apply`, and `dart format .` during post-generation.

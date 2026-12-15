@@ -5,6 +5,7 @@ import 'package:args/command_runner.dart';
 import 'package:mason/mason.dart';
 import 'package:path/path.dart' as p;
 
+import '../ai/ai_rules_generator.dart';
 import '../bundles/cleanforge_bundle.dart';
 import '../config/cleanforge_config.dart';
 import '../utils/flutter_sdk_manager.dart';
@@ -108,6 +109,13 @@ class CreateCommand extends Command<int> {
         negatable: true,
         defaultsTo: false,
         help: 'Use lean domain layer without UseCase classes.',
+      )
+      ..addFlag(
+        'ai-rules',
+        negatable: true,
+        defaultsTo: true,
+        help:
+            'Generate AI agent rule files (CLAUDE.md, GEMINI.md, Cursor, Skill).',
       )
       ..addFlag(
         'interactive',
@@ -241,7 +249,18 @@ class CreateCommand extends Command<int> {
         await yamlFile.writeAsString(config.toYamlString());
       }
 
+      List<String> generatedRuleFiles = const [];
+      if (config.generateRules) {
+        generatedRuleFiles = await const AiRulesGenerator().generate(
+          projectRoot,
+          config,
+        );
+      }
+
       progress.complete('Created $projectName');
+      for (final ruleFile in generatedRuleFiles) {
+        _logger.detail('Generated AI agent rule file: $ruleFile');
+      }
       return ExitCode.success.code;
     } catch (e, stackTrace) {
       progress.fail('Failed to create $projectName');
@@ -367,6 +386,8 @@ class CreateCommand extends Command<int> {
       localStorage: results['local-storage'] as String?,
       errorHandling: results['error-handling'] as String?,
       leanDomain: results.wasParsed('lean') ? results['lean'] as bool : null,
+      generateRules:
+          results.wasParsed('ai-rules') ? results['ai-rules'] as bool : null,
     );
   }
 

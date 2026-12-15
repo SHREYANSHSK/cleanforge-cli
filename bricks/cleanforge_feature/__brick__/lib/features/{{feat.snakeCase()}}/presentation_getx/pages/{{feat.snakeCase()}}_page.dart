@@ -29,6 +29,7 @@ class {{feat.pascalCase()}}Page extends GetView<{{feat.pascalCase()}}Controller>
 
   @override
   Widget build(BuildContext context) {
+    // TODO(ai): Build UI widgets for initial, loading, loaded, and error states.
     return Scaffold(
       appBar: AppBar(
         title: const Text('{{feat.pascalCase()}}'),

@@ -29,6 +29,7 @@ ${wiringDetails.map((detail) => '  • $detail').join('\n')}
   • Settings come from cleanforge.yaml; without it, legacy GetX defaults are used.
 
 🚀 Next steps:
+  • Search for `// TODO(ai):` anchors to implement domain, data, and UI logic.
   • Review the generated files, tests, and route wiring.
   • Add a method: cleanforge method $featureName getItems
   • Add another feature: cleanforge feature another_feature

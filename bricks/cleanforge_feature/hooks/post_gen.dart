@@ -274,18 +274,18 @@ $bindingCall          return const ${pascal}Page();
       }
       if (brResult.exitCode != 0) {
         context.logger.warn(
-          '⚠️ Feature added, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
+          'Feature added, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
         );
         context.logger.warn(
-          '⚠️ build_runner exited with code ${brResult.exitCode}: '
+          'build_runner exited with code ${brResult.exitCode}: '
           '${brResult.stderr}',
         );
       }
     } on ProcessException catch (e) {
       context.logger.warn(
-        '⚠️ Feature added, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
+        'Feature added, but generated routes could not be updated. You can try running "dart run build_runner build --delete-conflicting-outputs" manually.',
       );
-      context.logger.err('⚠️ Failed to run build_runner: $e');
+      context.logger.err('Failed to run build_runner: $e');
     }
   }
 
@@ -302,7 +302,7 @@ $bindingCall          return const ${pascal}Page();
       context.logger.success('Dart fixes applied successfully');
     } else {
       context.logger.warn(
-        '⚠️ Dart fix completed with warnings: ${fixResult.stderr}',
+        'Feature added, but dart fix completed with warnings: ${fixResult.stderr}',
       );
     }
 

@@ -15,6 +15,7 @@ class {{feat.pascalCase()}}LocalDataSourceImpl
   final Map<String, String> _memoryCache = <String, String>{};
 {{/has_local_storage}}
 
+  // TODO(ai): Define storage cache key and serialize/deserialize {{feat.pascalCase()}}Model.
   @override
   Future<void> cacheData(String key, String value) async {
     try {

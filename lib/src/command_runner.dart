@@ -10,6 +10,7 @@ import 'commands/create_command.dart';
 import 'commands/feature_command.dart';
 import 'commands/method_command.dart';
 import 'commands/remove_command.dart';
+import 'commands/sync_rules_command.dart';
 import 'version.dart';
 
 /// Executable name for `cleanforge_cli`.
@@ -50,6 +51,7 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
     addCommand(FeatureCommand(logger: _logger));
     addCommand(MethodCommand(logger: _logger));
     addCommand(RemoveCommand(logger: _logger));
+    addCommand(SyncRulesCommand(logger: _logger));
   }
 
   final Logger _logger;

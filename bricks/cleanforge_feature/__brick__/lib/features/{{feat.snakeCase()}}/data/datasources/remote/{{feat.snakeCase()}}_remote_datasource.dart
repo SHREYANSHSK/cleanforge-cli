@@ -26,6 +26,7 @@ class {{feat.pascalCase()}}RemoteDataSourceImpl
     {{feat.pascalCase()}}RequestEntity request,
   ) async {
     try {
+      // TODO(ai): Set REST endpoint path, query/body payload, and DTO response parsing.
       final requestModel = {{feat.pascalCase()}}RequestModel.fromEntity(request);
       final response = await _restClient.get(
         APIEndpoints.{{feat.camelCase()}}DataEndPointById(requestModel.id),

@@ -292,6 +292,13 @@ class CleanforgeConfig {
   /// Whether to generate AI rules/instructions.
   final bool generateRules;
 
+  /// Whether this stack requires `dart run build_runner build` after edits.
+  bool get needsBuildRunner =>
+      serialization == 'freezed' ||
+      serialization == 'json_serializable' ||
+      router == 'auto_route' ||
+      state == 'riverpod';
+
   /// Validates all fields against allowed enum values.
   void validate() {
     _ensureAllowed('flutter_version', flutterVersion, allowedFlutterVersions);
@@ -390,10 +397,7 @@ ai:
       'is_dart3_serialization': serialization == 'dart3',
       'is_freezed': serialization == 'freezed',
       'is_json_serializable': serialization == 'json_serializable',
-      'uses_build_runner': serialization == 'freezed' ||
-          serialization == 'json_serializable' ||
-          router == 'auto_route' ||
-          state == 'riverpod',
+      'uses_build_runner': needsBuildRunner,
       'has_local_storage': localStorage != 'none',
       'is_shared_preferences': localStorage == 'shared_preferences',
       'is_hive_ce': localStorage == 'hive_ce',

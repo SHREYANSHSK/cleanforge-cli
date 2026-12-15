@@ -216,6 +216,7 @@ class MethodSliceGenerator {
   @override
   ${signature.dataSourceReturnType} ${signature.methodName}(${signature.namedParamDeclarations}) async {
     try {
+      // TODO(ai): Verify endpoint '$endpoint', payload parameters, and DTO parsing.
 $bodyReturn
     } on APIException {
       rethrow;
@@ -964,7 +965,7 @@ $successBody
     final groupSnippet = '''
   group('${signature.methodName}', () {
     test('executes ${signature.methodName} successfully', () async {
-      // TODO: Arrange mocktail stubs and assert ${signature.methodName} behavior.
+      // TODO(ai): Stub mock return values and assert expected state emissions.
       expect(true, isTrue);
     });
   });''';
