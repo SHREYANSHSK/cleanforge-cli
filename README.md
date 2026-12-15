@@ -1,293 +1,203 @@
-# CleanForge CLI
+# CleanForge CLI (`cleanforge_cli`)
 
-CleanForge is a standalone Dart CLI that wraps the `cleanforge` and `cleanforge_feature` Mason bricks. It creates Clean Architecture Flutter projects and adds or removes feature modules with state, routing, HTTP, storage, serialization, and error-handling choices applied consistently.
+A standalone Dart CLI and native MCP server for **Clean Architecture Flutter** scaffolding, `package:analyzer` AST method evolution, reversible feature wiring, and stack-aware AI coding agent guardrails.
+
+---
 
 ## Features
 
-- Interactive project setup or fully non-interactive presets.
-- Selectable Flutter targets (`ios`, `android`, `web`, `linux`, `macos`, `windows`), defaulting to iOS and Android.
-- Clean Architecture project structure under `lib/app`, `lib/common`, `lib/features`, and `lib/routes`.
-- Cubit, Bloc, Riverpod, or GetX presentation variants.
-- GoRouter or AutoRoute routing.
-- Dio or HTTP clients.
-- Dart 3, Freezed, or `json_serializable` model strategies.
-- Shared Preferences or Hive CE storage.
-- Access tokens stored with `flutter_secure_storage`, independently of the selected local-storage backend.
-- Result or `fpdart` error handling.
-- Optional lean domain mode without UseCase classes.
-- Persisted `cleanforge.yaml` configuration and FVM SDK pinning.
-- Feature-scoped, idempotent route, DI, import, and API wiring.
-- Safe feature removal that deletes feature files and strips only that feature's scoped wiring.
-- AST-based vertical-slice method evolution (`cleanforge method`) across Data, Domain, Presentation, and Tests.
-- Paired unit test generation for `home` and added features.
-- Stack-aware AI coding agent guardrails (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, `.agents/skills/cleanforge/SKILL.md`) via `cleanforge create` and `cleanforge sync-rules`, plus `// TODO(ai):` anchors in generated slices.
+- **Multi-Stack Project Scaffolding (`cleanforge create`)**: Interactive wizard or preset shortcuts (`production`, `riverpod`, `rapid`) supporting **Cubit, BLoC, Riverpod, GetX**, **GoRouter / AutoRoute**, **Dio / HTTP**, **Dart 3 / Freezed / json_serializable**, **Shared Preferences / Hive CE / None**, **Flutter Secure Storage**, **Result / fpdart**, and **Lean Domain** mode.
+- **Flutter SDK Pinning**: Supports pinned Flutter SDK versions (`3.50.2`, `3.47.9`, `3.44.9`) via `.fvmrc` or `system` Flutter.
+- **Silent Config-Driven Features (`cleanforge feature`)**: Reads `cleanforge.yaml`, scaffolds Data/Domain/Presentation layers + paired unit tests, and injects idempotent `// [CLEANFORGE:<feature>:START/END]` wiring blocks.
+- **AST Vertical-Slice Method Evolution (`cleanforge method`)**: Uses `package:analyzer` AST offset injection to add a new method end-to-end across Remote DataSource, Domain Repository, Repository Impl, UseCase, DI, Presentation (Cubit/BLoC/Riverpod/GetX), and Unit Tests.
+- **Exact Feature Rollback (`cleanforge remove`)**: Deletes feature directories and strips only that feature's scoped wiring blocks without touching neighboring features.
+- **AI Agent Guardrails (`cleanforge sync-rules`)**: Generates stack-aware `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, and `.agents/skills/cleanforge/SKILL.md`, plus `// TODO(ai):` implementation anchors.
+- **Native Stdio MCP Server (`cleanforge mcp`)**: Zero-dependency JSON-RPC 2.0 server (`2024-11-05`) for Claude Code, Cursor, Gemini CLI, and Antigravity.
+- **Self-Update & Shell Completion (`cleanforge update`, `cleanforge completion`)**: Upgrade via `pub_updater` and enable tab completion for bash, zsh, and fish.
+
+---
 
 ## Installation
 
-Activate the package from the repository:
+### Option 1: Install via Dart Pub (Recommended)
 
 ```bash
-dart pub global activate --source path .
+dart pub global activate cleanforge_cli
 ```
 
-Verify the executable:
+Ensure `$HOME/.pub-cache/bin` is on your `PATH`.
+
+### Option 2: Download Standalone Native Binary
+
+Pre-compiled native binaries (`cleanforge-linux-x64`, `cleanforge-macos-arm64`, `cleanforge-macos-x64`, `cleanforge-windows-x64.exe`) and `.sha256` checksums are published on the [GitHub Releases](https://github.com/SHREYANSHSK/cleanforge-cli/releases) page.
 
 ```bash
-cleanforge --version
+# Example (macOS arm64 / Linux x64)
+curl -L -o cleanforge https://github.com/SHREYANSHSK/cleanforge-cli/releases/latest/download/cleanforge-linux-x64
+chmod +x cleanforge
+sudo mv cleanforge /usr/local/bin/cleanforge
 ```
 
-Prerequisites:
+---
 
-- Dart SDK `^3.4.0`.
-- Flutter when creating a new Flutter project or running generated app commands.
-- Mason hook dependencies are installed automatically by the CLI.
+## Quickstart
 
-## Create a project
-
-Interactive setup:
+### Interactive Wizard
 
 ```bash
 cleanforge create my_app
 ```
 
-Preset shortcut:
-
-```bash
-cleanforge create my_app --preset production --flutter-version 3.50.2 --no-interactive
-```
-
 ### Presets
 
-| Preset | State | Router | HTTP | Serialization | Storage | Error handling | Lean domain |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `production` | `cubit` | `go_router` | `dio` | `dart3` | `none` | `result` | `false` |
-| `riverpod` | `riverpod` | `go_router` | `dio` | `freezed` | `none` | `result` | `false` |
-| `rapid` | `getx` | `go_router` | `dio` | `dart3` | `none` | `result` | `true` |
+```bash
+# Production: Cubit + GoRouter + Dio + Dart 3 + Result
+cleanforge create my_app --preset production
 
-### Create flags
+# Riverpod: Riverpod + GoRouter + Dio + Freezed + Result
+cleanforge create my_app --preset riverpod
 
-| Flag | Allowed values | Description |
-| :--- | :--- | :--- |
-| `--preset`, `-p` | `production`, `riverpod`, `rapid` | Applies an architecture preset before explicit overrides. |
-| `--flutter-version` | `3.50.2`, `3.47.9`, `3.44.9`, `system` | Pins the Flutter SDK or uses the system SDK. |
-| `--state`, `--state-management`, `-s` | `cubit`, `bloc`, `riverpod`, `getx` | Chooses presentation state management. |
-| `--router` | `go_router`, `auto_route` | Chooses routing. |
-| `--http` | `dio`, `http` | Chooses the HTTP client. |
-| `--serialization` | `dart3`, `freezed`, `json_serializable` | Chooses model serialization. |
-| `--local-storage` | `none`, `shared_preferences`, `hive_ce` | Chooses local storage. |
-| `--error-handling` | `result`, `fpdart` | Chooses the error abstraction. |
-| `--lean` / `--no-lean` | Boolean | Omits or includes domain UseCase classes. |
-| `--ai-rules` / `--no-ai-rules` | Boolean | Generates or skips AI agent rule files (default: `true`). |
-| `--interactive` / `--no-interactive` | Boolean | Controls the setup wizard when no preset is supplied. |
-| `--yes`, `-y` | Boolean | Explicitly overrides an existing project folder without prompting. |
-| `--mode`, `-m` | `new_project`, `existing_project` | Creates a folder or adds CleanForge to an existing project. |
-| `--package-name` | String | Overrides the package name used in imports. |
-| `--org`, `-o` | String | Organization used by `flutter create`; default `com.example`. |
-| `--description`, `-d` | String | Project description; default is a standard Clean Architecture description. |
-| `--platforms` | Comma-separated: `ios`, `android`, `web`, `linux`, `macos`, `windows` | Flutter targets to generate. Default: `ios,android`. |
-| `--on-conflict` | `overwrite`, `skip`, `prompt`, `append` | Controls Mason file conflicts. Default: `overwrite`. |
+# Rapid: GetX + GoRouter + Dio + Dart 3 + Lean Domain + Result
+cleanforge create my_app --preset rapid
+```
 
-Access tokens are always stored with `flutter_secure_storage`. The `--local-storage` option selects storage for other local data and does not change token storage.
-
-Project names must match `^[a-z][a-z0-9_]*$`.
-If the target project folder already exists, CleanForge prompts to override its generated files, choose another project name, or cancel. Non-interactive runs stop with an error instead of overwriting unless `--yes` is supplied.
-When `--platforms` is omitted, interactive runs prompt for target platforms with iOS and Android selected by default. Non-interactive runs use those defaults without prompting.
-
-The generated project contains `cleanforge.yaml` at its root. It also contains `.fvmrc` for pinned SDK versions. Dart SDK constraints are derived as follows:
-
-| Flutter version | Dart constraint |
-| :--- | :--- |
-| `3.50.2` | `^3.14.0` |
-| `3.47.9` | `^3.13.0` |
-| `3.44.9` | `^3.12.0` |
-| `system` | `^3.12.0` |
-
-When FVM is available and the selected version is cached, the CLI uses `fvm flutter`; otherwise it uses `flutter` from `PATH`.
-
-## Add a feature
-
-Run from the generated Flutter project root:
+### Custom Non-Interactive Flags
 
 ```bash
-cd my_app
-cleanforge feature orders
-# Equivalent name option:
-cleanforge feature --name orders
+cleanforge create my_app \
+  --no-interactive \
+  --state bloc \
+  --router auto_route \
+  --http http \
+  --serialization freezed \
+  --local-storage hive_ce \
+  --error-handling fpdart \
+  --lean
 ```
 
-Feature names must be snake_case.
+### `cleanforge.yaml` Schema
 
-| Flag | Description |
-| :--- | :--- |
-| `--name`, `-n` | Feature name; alternative to the positional argument. |
-| `--lean` / `--no-lean` | Overrides `lean_domain` for this feature. |
-| `--tests` / `--no-tests` | Generates paired unit tests for the feature (default: `true`). |
-| `--skip-existing` | Does not overwrite existing files in the feature directory. |
-| `--dry-run` | Previews files and wiring changes without writing to disk. |
-
-Feature generation reads `cleanforge.yaml` automatically. It falls back to `.cleanforge/config.json`, then `pubspec.yaml`, and only uses GetX defaults when no CleanForge configuration exists.
-
-Generated files include:
-
-```text
-lib/features/<feature>/
-  data/datasources/
-  data/models/
-  data/repositories/
-  domain/entities/
-  domain/repositories/
-  domain/usecases/       # omitted in lean mode
-  presentation/          # selected state-management variant
-test/features/<feature>/ # generated by default (omit with --no-tests)
-```
-
-The post-generation hook updates routes, imports, Cubit/Bloc DI registrations, GetX bindings, and API endpoints. Blocks are idempotent and feature-scoped:
-
-```dart
-// [CLEANFORGE:orders:START]
-// feature-specific generated wiring
-// [CLEANFORGE:orders:END]
-```
-
-Freezed, `json_serializable`, Riverpod, and AutoRoute configurations trigger `build_runner`.
-
-## Add a method
-
-Add a vertical-slice method across Data, Domain, Presentation, and Tests using AST evolution:
-
-```bash
-cleanforge method orders fetchOrders --return "List<Order>" --params "String userId, int page"
-```
-
-In PowerShell on Windows, use `--%` so the batch launcher passes generic types such as `List<Order>` through unchanged:
-
-```powershell
-cleanforge --% method orders fetchOrders --return "List<Order>" --params "String userId, int page"
-```
-
-| Flag | Description |
-| :--- | :--- |
-| `--return`, `-r` | Return type of the method (e.g. `List<Order>`, `Order`, `bool`, `void`). |
-| `--params`, `-p` | Comma-separated parameters (e.g. `"String userId, int page"`). |
-| `--http` | HTTP verb override (`get`, `post`, `put`, `patch`, `delete`). |
-| `--dry-run` | Previews planned AST edits without writing to disk. |
-| `--interactive` / `--no-interactive` | Prompts for return type when `--return` is omitted (default: `true`). |
-
-## Sync AI agent rules
-
-Generate or refresh stack-aware AI coding agent rule files (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, and `.agents/skills/cleanforge/SKILL.md`) from `cleanforge.yaml`:
-
-```bash
-cleanforge sync-rules
-cleanforge sync-rules --force
-```
-
-| Flag | Description |
-| :--- | :--- |
-| `--force`, `-f` | Overwrite existing AI agent rule files without prompting. |
-
-Generated feature slices and `cleanforge method` edits also include structured `// TODO(ai):` anchors in Entities, Models, DataSources, Pages, and unit tests.
-
-## Remove a feature
-
-```bash
-cleanforge remove orders
-```
-
-Use `--force` to skip confirmation:
-
-```bash
-cleanforge remove orders --force
-```
-
-Removal deletes `lib/features/<feature>/` and `test/features/<feature>/` when present. It strips matching `CLEANFORGE:<feature>` blocks from all Dart files under `lib/`, formats modified files, and runs `build_runner` after removal for AutoRoute projects.
-
-## Global flags
-
-| Flag | Description |
-| :--- | :--- |
-| `--help`, `-h` | Displays command usage. |
-| `--version`, `-v` | Prints the CLI version. |
-| `--verbose` | Enables verbose logger output. |
-| `completion` | Prints shell completion support through the completion command runner. |
-
-## Example configuration
+`cleanforge create` persists your project architecture in `cleanforge.yaml`:
 
 ```yaml
-flutter_version: "3.50.2"
-
-architecture:
-  state: cubit
-  router: go_router
-  http: dio
-  serialization: dart3
-  local_storage: none
-  error_handling: result
-  lean_domain: false
-
-ai:
-  generate_rules: true
+flutter_version: 3.50.2
+state: cubit                # cubit | bloc | riverpod | getx
+router: go_router           # go_router | auto_route
+http: dio                   # dio | http
+serialization: dart3        # dart3 | freezed | json_serializable
+local_storage: none         # none | shared_preferences | hive_ce
+error_handling: result      # result | fpdart
+lean_domain: false          # true omits UseCase classes
+generate_rules: true        # true generates AI agent rule files
 ```
 
-## Test cases
+---
 
-The test suite covers:
+## Commands
 
-- CLI usage, version, verbose mode, missing arguments, invalid names, and update checks.
-- Preset construction and override behavior.
-- Flutter-to-Dart SDK mapping.
-- `cleanforge.yaml` parsing, validation, round trips, and invalid enum detection.
-- Mason variables and derived template booleans.
-- Interactive wizard choices.
-- Feature validation outside project roots.
-- Removal confirmation and missing-feature behavior.
-- Scoped block injection, reinjection, exact feature stripping, and prefix-safe neighboring feature preservation.
-- Nested directory block removal.
-- Create -> feature -> remove lifecycle and scoped wiring rollback.
-- Generated feature file and route/DI/endpoint parity.
-- AST-based vertical-slice method evolution across Data, Domain, Presentation, and Tests.
-- Stack-aware AI rule generation, `sync-rules`, `--no-ai-rules`, and `// TODO(ai):` anchor syntax validation.
+| Command | Description |
+| :--- | :--- |
+| `cleanforge create <project_name>` | Scaffold a new Clean Architecture Flutter project. |
+| `cleanforge feature <feature_name>` | Add a feature slice (`--tests`/`--no-tests`, `--lean`, `--skip-existing`, `--dry-run`). |
+| `cleanforge method <feature> <method>` | Inject a vertical-slice method (`--return`, `--params`, `--http`, `--dry-run`). |
+| `cleanforge remove <feature_name>` | Remove a feature and strip its scoped DI/route/endpoint blocks (`--force`). |
+| `cleanforge sync-rules [--force]` | Regenerate `CLAUDE.md`, `GEMINI.md`, Cursor rules, and Agent Skills from `cleanforge.yaml`. |
+| `cleanforge mcp` | Start the stdio JSON-RPC 2.0 MCP server. |
+| `cleanforge update` | Update `cleanforge_cli` to the latest version on `pub.dev`. |
+| `cleanforge completion` | Generate or install shell tab-completion scripts. |
 
-## Development
-
-Install CLI and test dependencies:
+### Shell Tab Completion
 
 ```bash
-dart pub get
+# Install completion automatically for your active shell
+cleanforge completion install
 ```
 
-After changing Mason brick files or variables, rebuild the checked-in Dart bundles:
+Or add the completion script manually for **bash**, **zsh**, or **fish**:
 
 ```bash
-dart run tool/build_bundles.dart
+# Bash (~/.bashrc)
+eval "$(cleanforge completion bash)"
+
+# Zsh (~/.zshrc)
+eval "$(cleanforge completion zsh)"
+
+# Fish (~/.config/fish/config.fish)
+cleanforge completion fish | source
 ```
 
-Format and analyze the CLI:
+---
 
-```bash
-dart format .
-dart analyze --fatal-infos
+## AI IDE & MCP Server Setup
+
+Run `cleanforge mcp` over stdio to let AI coding agents inspect your architecture, scaffold projects/features, inject vertical-slice methods via AST, and remove features safely.
+
+### Exposed MCP Tools
+
+- `inspect_architecture`: Reads `pubspec.yaml` and `cleanforge.yaml`, lists `lib/features/`, and checks AI rule files.
+- `create_project`: Scaffolds a new CleanForge Flutter project non-interactively.
+- `generate_feature`: Scaffolds and wires a new feature slice.
+- `add_method`: Injects a vertical-slice method across all architectural layers using `package:analyzer` AST.
+- `remove_feature`: Deletes a feature and strips its scoped wiring blocks.
+
+### Client Configurations
+
+**Claude Code (`.mcp.json` or `~/.claude.json`):**
+
+```json
+{
+  "mcpServers": {
+    "cleanforge": {
+      "command": "cleanforge",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
-Run the complete test suite:
+**Cursor (`.cursor/mcp.json`):**
 
-```bash
-dart test
+```json
+{
+  "mcpServers": {
+    "cleanforge": {
+      "command": "cleanforge",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
-Run focused suites:
+**Gemini CLI (`~/.gemini/settings.json`):**
 
-```bash
-dart test test/config/cleanforge_config_test.dart
-dart test test/wiring/scoped_wiring_test.dart
-dart test test/command_runner_test.dart
-dart test test/integration/lifecycle_rollback_test.dart
-dart test test/integration/scaffolding_parity_test.dart
-dart test test/ai/ai_rules_generator_test.dart
-dart test test/integration/ai_guardrails_test.dart
+```json
+{
+  "mcpServers": {
+    "cleanforge": {
+      "command": "cleanforge",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
-Brick documentation:
+**Antigravity (`mcp_config.json`):**
 
-- [`cleanforge` brick](bricks/cleanforge/README.md)
-- [`cleanforge_feature` brick](bricks/cleanforge_feature/README.md)
+```json
+{
+  "mcpServers": {
+    "cleanforge": {
+      "command": "cleanforge",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+---
+
+## Contributing & License
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+Licensed under the [MIT License](LICENSE).

@@ -326,6 +326,14 @@ $bindingCall          return const ${pascal}Page();
 
   context.logger.success('🎉 Feature "$featureName" added successfully!');
   showFeatureHelpMsg.showFeatureHelpMessage(context, featureName);
+  if (context.vars['invoked_via_cli'] != true) {
+    context.logger.info(
+      '\nTip: Standalone BrickHub templates are in maintenance mode. '
+      'Install cleanforge_cli for Cubit/BLoC/Getx/Riverpod 3, cleanforge.yaml, '
+      'AST method generation, and MCP support: '
+      'dart pub global activate cleanforge_cli',
+    );
+  }
 }
 
 Future<void> _selectPresentationFolder(

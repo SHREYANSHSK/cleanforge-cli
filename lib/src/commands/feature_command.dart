@@ -136,6 +136,7 @@ class FeatureCommand extends Command<int> {
       final target = DirectoryGeneratorTarget(projectDir);
 
       var vars = <String, dynamic>{
+        'invoked_via_cli': true,
         ...config.toMasonVars(),
         'feat': featureName,
         'generate_tests': generateTests,
@@ -194,6 +195,7 @@ class FeatureCommand extends Command<int> {
       await ensureHookDependencies(generator);
 
       var vars = <String, dynamic>{
+        'invoked_via_cli': true,
         ...config.toMasonVars(),
         'feat': featureName,
         'generate_tests': generateTests,

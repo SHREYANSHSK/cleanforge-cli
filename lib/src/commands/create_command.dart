@@ -212,6 +212,7 @@ class CreateCommand extends Command<int> {
       final targetDir = Directory.current;
 
       var vars = <String, dynamic>{
+        'invoked_via_cli': true,
         'mode': mode,
         'project_name': projectName,
         'platforms': platforms.join(','),

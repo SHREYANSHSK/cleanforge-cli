@@ -8,9 +8,11 @@ import 'package:pub_updater/pub_updater.dart';
 
 import 'commands/create_command.dart';
 import 'commands/feature_command.dart';
+import 'commands/mcp_command.dart';
 import 'commands/method_command.dart';
 import 'commands/remove_command.dart';
 import 'commands/sync_rules_command.dart';
+import 'commands/update_command.dart';
 import 'version.dart';
 
 /// Executable name for `cleanforge_cli`.
@@ -52,6 +54,8 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
     addCommand(MethodCommand(logger: _logger));
     addCommand(RemoveCommand(logger: _logger));
     addCommand(SyncRulesCommand(logger: _logger));
+    addCommand(McpCommand());
+    addCommand(UpdateCommand(logger: _logger, pubUpdater: _pubUpdater));
   }
 
   final Logger _logger;
@@ -64,7 +68,9 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
   Future<int> run(Iterable<String> args) async {
     try {
       final topLevelResults = parse(args);
-      if (topLevelResults['verbose'] == true) {
+      if (topLevelResults.command?.name == 'mcp') {
+        _logger.level = Level.quiet;
+      } else if (topLevelResults['verbose'] == true) {
         _logger.level = Level.verbose;
       }
       return await runCommand(topLevelResults) ?? ExitCode.success.code;
@@ -90,8 +96,9 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
 
   @override
   Future<int?> runCommand(ArgResults topLevelResults) async {
-    // Fast-path completion command without update check.
-    if (topLevelResults.command?.name == 'completion') {
+    // Fast-path completion and mcp commands without update check.
+    final commandName = topLevelResults.command?.name;
+    if (commandName == 'completion' || commandName == 'mcp') {
       return super.runCommand(topLevelResults);
     }
 
@@ -104,7 +111,7 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
     }
 
     // Non-blocking update check on exit.
-    if (topLevelResults['version'] != true) {
+    if (topLevelResults['version'] != true && commandName != 'update') {
       await _checkForUpdates();
     }
 
@@ -127,7 +134,7 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
           ..info('')
           ..info(
             'Update available! $packageVersion -> $latestVersion\n'
-            'Run `dart pub global activate $packageName` to update.',
+            'Run `cleanforge update` or `dart pub global activate $packageName` to update.',
           );
       }
     } catch (_) {

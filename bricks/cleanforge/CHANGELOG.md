@@ -5,6 +5,9 @@ All notable changes to the "cleanforge" brick will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Soft-freeze migration notice in `post_gen.dart` (shown when invoked outside `cleanforge_cli`) and `README.md`.
+
+### Added
 - Paired unit tests for the starter `home` feature under `test/features/home/`.
 
 ### Changed

@@ -1,7 +1,17 @@
 name: cleanforge_cli
-description: A standalone Dart CLI that wraps the cleanforge and cleanforge_feature Mason bricks for Clean Architecture Flutter scaffolding.
-version: 0.1.0
-repository: https://github.com/SHREYANSHSK/CleanForge-bricks
+description: A standalone Dart CLI and MCP server for Clean Architecture Flutter scaffolding, AST method evolution, and AI agent rules.
+version: 1.0.0
+homepage: https://github.com/SHREYANSHSK/cleanforge-cli
+repository: https://github.com/SHREYANSHSK/cleanforge-cli
+issue_tracker: https://github.com/SHREYANSHSK/cleanforge-cli/issues
+
+
+topics:
+  - cli
+  - flutter
+  - clean-architecture
+  - code-generation
+  - mcp
 
 environment:
   sdk: ^3.4.0

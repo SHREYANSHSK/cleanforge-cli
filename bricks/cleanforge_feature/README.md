@@ -1,3 +1,10 @@
+> **Migration Notice (Soft-Freeze):** Standalone BrickHub templates are in maintenance mode.
+> For the full experience—including `cleanforge.yaml` auto-detection, `cleanforge method` AST evolution, reversible `cleanforge remove`, AI agent rule sync, and native MCP server support—install **`cleanforge_cli`**:
+> ```bash
+> dart pub global activate cleanforge_cli
+> cleanforge feature my_feature
+> ```
+
 # cleanforge_feature Brick
 
 This brick generates one Clean Architecture feature module and reversibly wires it into the project.

@@ -229,23 +229,53 @@ $useCaseNote
   - PowerShell: `cleanforge --% method <feature_name> <methodName> --return "<Type>" --params "<Type name>"`
 - `cleanforge remove <feature_name> [--force/-f]`: delete a feature and its scoped wiring.
 - `cleanforge sync-rules [--force/-f]`: regenerate CLAUDE.md, GEMINI.md, Cursor rules, and the Agent Skill from `cleanforge.yaml`.
+- `cleanforge mcp`: start the native stdio JSON-RPC 2.0 Model Context Protocol server for AI IDE integrations.
 
 Useful `dart`/`flutter` commands:
 - `dart format .`
 - `dart analyze --fatal-infos`
-- `dart test`
+- `dart test --timeout 10m `
 - `dart test test/path/to/test.dart`
 - `flutter pub get`
 - `flutter run`
 
-## 5. Step-by-Step AI Implementation Workflow
+## 5. MCP Integration
+When the CleanForge MCP server is available, prefer its tools over reimplementing scaffolding or architecture edits.
+
+The server is started with:
+
+```bash
+cleanforge mcp
+```
+
+Configure AI IDE clients as a stdio MCP server with command `cleanforge` and arguments `["mcp"]`.
+
+Available MCP tools:
+- `inspect_architecture`: inspect `pubspec.yaml`, `cleanforge.yaml`, `lib/features/`, and AI rule files for an existing project.
+- `create_project`: scaffold a new project non-interactively with the selected preset and architecture options.
+- `generate_feature`: scaffold and wire a new feature using the active project configuration.
+- `add_method`: add a vertical-slice method across Data, Domain, Presentation, DI, and Tests using AST edits.
+- `remove_feature`: remove a feature and strip only its feature-scoped wiring blocks.
+
+MCP workflow rules:
+- Call `inspect_architecture` before making project-wide or feature decisions.
+- Use `generate_feature`, `add_method`, and `remove_feature` instead of manually recreating or deleting generated architecture slices.
+- Use `create_project` instead of manually assembling a new CleanForge project.
+- Pass paths as project roots, not paths to individual files.
+- Use snake_case feature/project names and camelCase method names exactly as the CLI requires.
+- Treat MCP tool errors and validation failures as authoritative; fix the input or project state instead of bypassing the tool.
+- MCP must not be started as a shell command from inside an implementation when the MCP server is already connected to the IDE.
+- MCP tool execution must preserve `cleanforge.yaml`, scoped `CLEANFORGE` markers, `// TODO(ai):` anchors, and generated build outputs.
+
+## 6. Step-by-Step AI Implementation Workflow
 1. Confirm the project root contains `pubspec.yaml` and `cleanforge.yaml`.
-2. Run the appropriate CleanForge CLI command before manual implementation.
-3. Search only newly generated or modified files for `// TODO(ai):` anchors.
-4. Implement domain contracts first, then data mapping, then datasources/repositories, then presentation, then tests.
-5. Use real feature names and package imports; do not leave placeholder identifiers, endpoints, or TODO markers unresolved.
-6. Regenerate code when annotations require it.
-7. Run formatting, analysis, tests, and any relevant build or dry-run command.
+2. If MCP is connected, call `inspect_architecture`; otherwise use the local project files.
+3. Use the MCP tool or CLI command for project, feature, method, removal, or rule operations before manual implementation.
+4. Search only newly generated or modified files for `// TODO(ai):` anchors.
+5. Implement domain contracts first, then data mapping, then datasources/repositories, then presentation, then tests.
+6. Use real feature names and package imports; do not leave placeholder identifiers, endpoints, or TODO markers unresolved.
+7. Regenerate code when annotations require it.
+8. Run formatting, analysis, tests, and any relevant build or dry-run command.
 
 Implementation order:
 1. Domain Entity fields and immutable constructor/equality behavior.
@@ -263,7 +293,7 @@ $errorConvention$buildRunnerConvention
 - **Async errors:** catch errors at the Data/Repository boundary and expose typed failures or `Result` values to presentation.
 - **UI:** separate widgets from state/controllers, show explicit loading/error/empty states, and keep business logic out of widgets.
 
-## 6. Verification and Completion Bar
+## 7. Verification and Completion Bar
 Before finishing an implementation, verify:
 - `cleanforge feature --dry-run` or `cleanforge method --dry-run` was used when previewing a scaffold/evolution.
 - `dart format .` has been run on changed Dart files.

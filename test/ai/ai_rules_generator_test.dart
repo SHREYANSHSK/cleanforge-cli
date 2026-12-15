@@ -92,6 +92,11 @@ void main() {
         expect(content, contains('Required Project Structure'));
         expect(content, contains('Complete CLI Command Reference'));
         expect(content, contains('cleanforge sync-rules'));
+        expect(content, contains('cleanforge mcp'));
+        expect(content, contains('inspect_architecture'));
+        expect(content, contains('generate_feature'));
+        expect(content, contains('add_method'));
+        expect(content, contains('remove_feature'));
         expect(content, contains('dart analyze --fatal-infos'));
         expect(content, contains('lib/features/'));
         expect(content, contains('presentation/'));

@@ -5,6 +5,9 @@ All notable changes to the "cleanforge_feature" brick will be documented in this
 ## [Unreleased]
 
 ### Added
+- Soft-freeze migration notice in `post_gen.dart` (shown when invoked outside `cleanforge_cli`) and `README.md`.
+
+### Added
 - Paired unit test templates under `test/features/<feat>/`.
 - Structured `// TODO(ai):` logic anchors in Entity, Model, Remote/Local DataSource, and Page templates.
 

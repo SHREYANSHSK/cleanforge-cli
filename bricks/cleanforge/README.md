@@ -1,3 +1,10 @@
+> **Migration Notice (Soft-Freeze):** Standalone BrickHub templates are in maintenance mode.
+> For the full experience—including interactive stack wizards, `cleanforge.yaml`, `cleanforge method` AST evolution, AI agent rule sync, and native MCP server support—install **`cleanforge_cli`**:
+> ```bash
+> dart pub global activate cleanforge_cli
+> cleanforge create my_app
+> ```
+
 # cleanforge Brick
 
 This brick scaffolds a Clean Architecture Flutter project and writes the configuration consumed by later feature additions.
