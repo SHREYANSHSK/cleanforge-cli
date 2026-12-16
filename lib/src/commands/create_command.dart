@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../ai/ai_rules_generator.dart';
 import '../bundles/cleanforge_bundle.dart';
 import '../config/cleanforge_config.dart';
+import '../mcp/mcp_config_installer.dart';
 import '../utils/flutter_sdk_manager.dart';
 import '../utils/hook_dependency_helper.dart';
 import '../utils/validators.dart';
@@ -251,16 +252,23 @@ class CreateCommand extends Command<int> {
       }
 
       List<String> generatedRuleFiles = const [];
+      List<String> generatedMcpFiles = const [];
       if (config.generateRules) {
         generatedRuleFiles = await const AiRulesGenerator().generate(
           projectRoot,
           config,
+        );
+        generatedMcpFiles = await McpConfigInstaller().installWorkspace(
+          projectRoot,
         );
       }
 
       progress.complete('Created $projectName');
       for (final ruleFile in generatedRuleFiles) {
         _logger.detail('Generated AI agent rule file: $ruleFile');
+      }
+      for (final mcpFile in generatedMcpFiles) {
+        _logger.detail('Generated MCP config file: $mcpFile');
       }
       return ExitCode.success.code;
     } catch (e, stackTrace) {

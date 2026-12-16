@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
@@ -86,6 +87,15 @@ void main() {
           expect(content, contains('go_router'));
         }
 
+        for (final relPath in McpConfigInstaller.workspaceConfigRelativePaths) {
+          final file = File(p.join(aiAppDir.path, relPath));
+          expect(file.existsSync(), isTrue, reason: '$relPath should exist');
+          final json =
+              jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+          final servers = json['mcpServers'] as Map<String, dynamic>;
+          expect(servers['cleanforge'], isA<Map<String, dynamic>>());
+        }
+
         // 2. cleanforge create plain_app --preset production --no-ai-rules --no-interactive
         final plainAppDir = Directory(p.join(tempDir.path, 'plain_app'));
         if (!hasFlutter) {
@@ -110,6 +120,11 @@ void main() {
           expect(file.existsSync(), isFalse,
               reason: '$relPath should not exist');
         }
+        for (final relPath in McpConfigInstaller.workspaceConfigRelativePaths) {
+          final file = File(p.join(plainAppDir.path, relPath));
+          expect(file.existsSync(), isFalse,
+              reason: '$relPath should not exist');
+        }
 
         // 3. cleanforge sync-rules --force inside plain_app
         Directory.current = plainAppDir;
@@ -126,6 +141,11 @@ void main() {
           expect(content, contains('cubit'));
           expect(content, contains('dart3'));
           expect(content, contains('go_router'));
+        }
+        for (final relPath in McpConfigInstaller.workspaceConfigRelativePaths) {
+          final file = File(p.join(plainAppDir.path, relPath));
+          expect(file.existsSync(), isTrue,
+              reason: '$relPath should be synced');
         }
 
         // 4. cleanforge feature catalog && cleanforge method catalog fetchItems --return "List<Item>"
@@ -172,6 +192,51 @@ void main() {
             reason: '$relPath should have zero Dart syntax errors',
           );
         }
+      },
+    );
+
+    test(
+      'cleanforge mcp install and --client vscode work end-to-end via CleanforgeCommandRunner',
+      () async {
+        final projectDir = Directory(p.join(tempDir.path, 'mcp_install_app'))
+          ..createSync(recursive: true);
+        File(p.join(projectDir.path, 'pubspec.yaml'))
+            .writeAsStringSync('name: mcp_install_app\n');
+
+        // Outside a project without --global fails with usage exit code.
+        Directory.current = tempDir;
+        expect(
+          await runner.run(['mcp', 'install']),
+          equals(ExitCode.usage.code),
+        );
+
+        // Inside project root: cleanforge mcp install
+        Directory.current = projectDir;
+        expect(
+          await runner.run(['mcp', 'install']),
+          equals(ExitCode.success.code),
+        );
+        for (final relPath in McpConfigInstaller.workspaceConfigRelativePaths) {
+          expect(
+            File(p.join(projectDir.path, relPath)).existsSync(),
+            isTrue,
+            reason: '$relPath should be created by mcp install',
+          );
+        }
+
+        // Target vscode explicitly: cleanforge mcp install --client vscode
+        expect(
+          await runner.run(['mcp', 'install', '--client', 'vscode']),
+          equals(ExitCode.success.code),
+        );
+        final vscodeFile = File(p.join(projectDir.path, '.vscode/mcp.json'));
+        expect(vscodeFile.existsSync(), isTrue);
+        final vscodeJson =
+            jsonDecode(vscodeFile.readAsStringSync()) as Map<String, dynamic>;
+        final servers = vscodeJson['servers'] as Map<String, dynamic>;
+        final entry = servers['cleanforge'] as Map<String, dynamic>;
+        expect(entry['type'], equals('stdio'));
+        expect(entry['args'], equals(const <String>['mcp']));
       },
     );
   });

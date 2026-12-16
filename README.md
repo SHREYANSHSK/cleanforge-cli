@@ -11,7 +11,7 @@ A standalone Dart CLI and native MCP server for **Clean Architecture Flutter** s
 - **Silent Config-Driven Features (`cleanforge feature`)**: Reads `cleanforge.yaml`, scaffolds Data/Domain/Presentation layers + paired unit tests, and injects idempotent `// [CLEANFORGE:<feature>:START/END]` wiring blocks.
 - **AST Vertical-Slice Method Evolution (`cleanforge method`)**: Uses `package:analyzer` AST offset injection to add a new method end-to-end across Remote DataSource, Domain Repository, Repository Impl, UseCase, DI, Presentation (Cubit/BLoC/Riverpod/GetX), and Unit Tests.
 - **Exact Feature Rollback (`cleanforge remove`)**: Deletes feature directories and strips only that feature's scoped wiring blocks without touching neighboring features.
-- **AI Agent Guardrails (`cleanforge sync-rules`)**: Generates stack-aware `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, and `.agents/skills/cleanforge/SKILL.md`, plus `// TODO(ai):` implementation anchors.
+- **AI Agent Guardrails (`cleanforge sync-rules`)**: Generates stack-aware `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/cleanforge.mdc`, and `.agents/skills/cleanforge/SKILL.md`, plus `// TODO(ai):` implementation anchors and workspace MCP configs.
 - **Native Stdio MCP Server (`cleanforge mcp`)**: Zero-dependency JSON-RPC 2.0 server (`2024-11-05`) for Claude Code, Cursor, Gemini CLI, and Antigravity.
 - **Self-Update & Shell Completion (`cleanforge update`, `cleanforge completion`)**: Upgrade via `pub_updater` and enable tab completion for bash, zsh, and fish.
 
@@ -103,6 +103,7 @@ generate_rules: true        # true generates AI agent rule files
 | `cleanforge remove <feature_name>` | Remove a feature and strip its scoped DI/route/endpoint blocks (`--force`). |
 | `cleanforge sync-rules [--force]` | Regenerate `CLAUDE.md`, `GEMINI.md`, Cursor rules, and Agent Skills from `cleanforge.yaml`. |
 | `cleanforge mcp` | Start the stdio JSON-RPC 2.0 MCP server. |
+| `cleanforge mcp install` | Install or merge MCP server configs (`--global`, `--client`). |
 | `cleanforge update` | Update `cleanforge_cli` to the latest version on `pub.dev`. |
 | `cleanforge completion` | Generate or install shell tab-completion scripts. |
 
@@ -129,6 +130,24 @@ cleanforge completion fish | source
 ---
 
 ## AI IDE & MCP Server Setup
+
+**Zero-config setup:** `cleanforge create` and `cleanforge sync-rules` automatically generate and merge workspace MCP configuration files (`.mcp.json`, `.cursor/mcp.json`, `.gemini/settings.json`, and `.agents/mcp_config.json`) alongside AI rule files—no manual JSON editing required.
+
+For existing projects or user-wide configuration, run `cleanforge mcp install`:
+
+```bash
+# Configure workspace MCP files in an existing Flutter project
+cleanforge mcp install
+
+# Configure global user-level MCP files across all supported AI IDEs/CLIs
+cleanforge mcp install --global
+
+# Target specific clients (claude, cursor, gemini, antigravity, vscode)
+cleanforge mcp install --client vscode
+cleanforge mcp install --global --client claude --client cursor
+```
+
+When opening your IDE, click **Approve / Enable** once if prompted to activate the CleanForge MCP server. `cleanforge mcp install` preserves all existing servers and settings in your config files and resolves the `cleanforge` executable path for GUI IDEs.
 
 Run `cleanforge mcp` over stdio to let AI coding agents inspect your architecture, scaffold projects/features, inject vertical-slice methods via AST, and remove features safely.
 

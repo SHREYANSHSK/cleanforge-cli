@@ -6,11 +6,12 @@ import 'package:path/path.dart' as p;
 
 import '../ai/ai_rules_generator.dart';
 import '../config/cleanforge_config.dart';
+import '../mcp/mcp_config_installer.dart';
 import '../utils/validators.dart';
 
 /// {@template sync_rules_command}
 /// `cleanforge sync-rules [--force]` command that generates or refreshes
-/// AI coding agent rule files from `cleanforge.yaml`.
+/// AI coding agent rule files and workspace MCP configs from `cleanforge.yaml`.
 /// {@endtemplate}
 class SyncRulesCommand extends Command<int> {
   /// {@macro sync_rules_command}
@@ -30,7 +31,7 @@ class SyncRulesCommand extends Command<int> {
 
   @override
   String get description =>
-      'Generate or refresh AI agent rule files from cleanforge.yaml.';
+      'Generate or refresh AI agent rule files and workspace MCP configs from cleanforge.yaml.';
 
   @override
   String get invocation => 'cleanforge sync-rules [--force]';
@@ -84,8 +85,20 @@ class SyncRulesCommand extends Command<int> {
       config,
     );
 
+    final List<String> mcpConfigPaths;
+    try {
+      mcpConfigPaths = await McpConfigInstaller().installWorkspace(projectDir);
+    } on FormatException catch (e) {
+      _logger.err(e.message);
+      return ExitCode.config.code;
+    }
+
     _logger.success('Synced AI agent rule files:');
     for (final relPath in writtenPaths) {
+      _logger.info('  • $relPath');
+    }
+    _logger.success('Synced workspace MCP configuration:');
+    for (final relPath in mcpConfigPaths) {
       _logger.info('  • $relPath');
     }
 

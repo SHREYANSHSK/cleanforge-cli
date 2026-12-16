@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 
 class Helpers {
   Helpers._();
@@ -38,37 +36,11 @@ class Helpers {
     return DateFormat('HH:mm').format(dateTime);
   }
 
-  static Future<void> launchExternalUrl(String url) async {
-    if (url.isEmpty) return;
-    final uri = Uri.parse(url);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      Log.debug("Could not launch $url");
-    }
-  }
-
   static void dismissKeyboard(BuildContext context) {
     FocusScope.of(context).requestFocus(FocusNode());
   }
 
   static void copyToClipBoard({required String text}) {
     Clipboard.setData(ClipboardData(text: text));
-  }
-
-  static Future<void> launchPhone(String phone) async {
-    final Uri phoneUri = Uri(scheme: 'tel', path: phone);
-    if (await canLaunchUrl(phoneUri)) {
-      await launchUrl(phoneUri);
-    } else {
-      throw 'Could not launch $phoneUri';
-    }
-  }
-
-  static Future<void> launchEmail(String email) async {
-    final Uri emailUri = Uri(scheme: 'mailto', path: email);
-    if (await canLaunchUrl(emailUri)) {
-      await launchUrl(emailUri);
-    } else {
-      throw 'Could not launch $emailUri';
-    }
   }
 }

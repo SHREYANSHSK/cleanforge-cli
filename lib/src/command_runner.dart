@@ -54,7 +54,7 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
     addCommand(MethodCommand(logger: _logger));
     addCommand(RemoveCommand(logger: _logger));
     addCommand(SyncRulesCommand(logger: _logger));
-    addCommand(McpCommand());
+    addCommand(McpCommand(logger: _logger));
     addCommand(UpdateCommand(logger: _logger, pubUpdater: _pubUpdater));
   }
 
@@ -64,11 +64,16 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
   @override
   void printUsage() => _logger.info(usage);
 
+  bool _isMcpStdioServer(ArgResults topLevelResults) {
+    final topLevelCommand = topLevelResults.command;
+    return topLevelCommand?.name == 'mcp' && topLevelCommand?.command == null;
+  }
+
   @override
   Future<int> run(Iterable<String> args) async {
     try {
       final topLevelResults = parse(args);
-      if (topLevelResults.command?.name == 'mcp') {
+      if (_isMcpStdioServer(topLevelResults)) {
         _logger.level = Level.quiet;
       } else if (topLevelResults['verbose'] == true) {
         _logger.level = Level.verbose;
@@ -96,9 +101,9 @@ class CleanforgeCommandRunner extends CompletionCommandRunner<int> {
 
   @override
   Future<int?> runCommand(ArgResults topLevelResults) async {
-    // Fast-path completion and mcp commands without update check.
+    // Fast-path completion and mcp stdio server without update check.
     final commandName = topLevelResults.command?.name;
-    if (commandName == 'completion' || commandName == 'mcp') {
+    if (commandName == 'completion' || _isMcpStdioServer(topLevelResults)) {
       return super.runCommand(topLevelResults);
     }
 
