@@ -424,6 +424,12 @@ void main() {
           ),
         ).thenReturn(['ios', 'android']);
         when(
+          () => logger.prompt(
+            'Organization (e.g. com.example):',
+            defaultValue: 'com.example',
+          ),
+        ).thenReturn('com.acme');
+        when(
           () => logger.chooseOne<String>(
             'Flutter SDK version:',
             choices: any(named: 'choices'),
@@ -502,6 +508,13 @@ void main() {
         final config = CleanforgeConfig.fromYamlFile(
           File('${tempDir.path}/wiz_app/cleanforge.yaml'),
         );
+        verify(
+          () => logger.prompt(
+            'Organization (e.g. com.example):',
+            defaultValue: 'com.example',
+          ),
+        ).called(1);
+        expect(config.org, equals('com.acme'));
         expect(config.flutterVersion, equals('3.47.9'));
         expect(config.state, equals('bloc'));
         expect(config.router, equals('auto_route'));
@@ -515,5 +528,27 @@ void main() {
         tempDir.deleteSync(recursive: true);
       }
     }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('CreateCommand rejects invalid --org value', () async {
+      final createCommand = CreateCommand(
+        logger: logger,
+        isInteractiveTerminal: () => false,
+      );
+      final localRunner = CommandRunner<int>('cleanforge', 'test')
+        ..addCommand(createCommand);
+
+      final exitCode = await localRunner.run([
+        'create',
+        'bad_org_app',
+        '--org',
+        'invalidorg',
+        '--no-interactive',
+      ]);
+
+      expect(exitCode, equals(ExitCode.usage.code));
+      verify(
+        () => logger.err(any(that: contains('Invalid organization'))),
+      ).called(1);
+    });
   });
 }

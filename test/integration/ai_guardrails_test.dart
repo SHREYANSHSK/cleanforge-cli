@@ -236,7 +236,14 @@ void main() {
         final servers = vscodeJson['servers'] as Map<String, dynamic>;
         final entry = servers['cleanforge'] as Map<String, dynamic>;
         expect(entry['type'], equals('stdio'));
-        expect(entry['args'], equals(const <String>['mcp']));
+        expect(
+          entry['args'],
+          equals(
+            Platform.isWindows
+                ? const <String>['/c', 'cleanforge', 'mcp']
+                : const <String>['mcp'],
+          ),
+        );
       },
     );
   });

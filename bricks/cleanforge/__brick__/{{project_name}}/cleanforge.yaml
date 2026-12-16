@@ -1,6 +1,7 @@
 # CleanForge project configuration
 # Persisted by `cleanforge create` and read automatically by `cleanforge feature`.
 
+org: "{{{org}}}"
 flutter_version: "{{{flutter_version}}}"
 
 architecture:

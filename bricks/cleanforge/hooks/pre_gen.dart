@@ -265,6 +265,7 @@ Future<void> _createConfig(
     final config = {
       'project_name': projectName,
       'package_name': projectName,
+      'org': context.vars['org'] ?? 'com.example',
       'state_management': stateManagement,
       'router': context.vars['router'],
       'http': context.vars['http'],

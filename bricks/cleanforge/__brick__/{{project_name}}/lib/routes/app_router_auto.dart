@@ -1,6 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+// [CLEANFORGE:home:START]
 import 'package:{{package_name}}/features/home/presentation/pages/home_page.dart';
+// [CLEANFORGE:home:END]
 import 'package:{{package_name}}/app/page_not_found.dart';
 import 'package:{{package_name}}/routes/app_routes.dart';
 
@@ -14,11 +16,13 @@ class AppRouter extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => [
+        // [CLEANFORGE:home:START]
         AutoRoute(
           page: HomeRoute.page,
           path: AppRoutes.home,
           initial: true,
         ),
+        // [CLEANFORGE:home:END]
         AutoRoute(page: RouteNotFound.page, path: AppRoutes.pageNotFound),
       ];
 }

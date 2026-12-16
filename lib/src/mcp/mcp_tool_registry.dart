@@ -17,25 +17,17 @@ import '../config/cleanforge_config.dart';
 import '../generators/method_slice_generator.dart';
 import '../utils/dart_tool_runner.dart';
 import '../utils/validators.dart';
+import 'mcp_tool_contract.dart';
 
-/// Exception thrown when an MCP tool invocation fails validation or execution.
-class McpToolException implements Exception {
-  /// Creates an [McpToolException].
-  const McpToolException(this.message);
-
-  /// Human-readable error message returned in `tools/call` with `isError: true`.
-  final String message;
-
-  @override
-  String toString() => message;
-}
+export 'mcp_tool_contract.dart' show McpToolException;
 
 /// Registry of CleanForge MCP tools, their JSON Schemas, and execution handlers.
-class McpToolRegistry {
+class McpToolRegistry implements McpToolHandler {
   /// Creates an [McpToolRegistry].
   const McpToolRegistry();
 
   /// JSON Schema definitions exposed by `tools/list`.
+  @override
   List<Map<String, dynamic>> get toolSchemas => const <Map<String, dynamic>>[
         <String, dynamic>{
           'name': 'inspect_architecture',
@@ -67,6 +59,11 @@ class McpToolRegistry {
               'project_name': <String, dynamic>{
                 'type': 'string',
                 'description': 'Snake_case name of the Flutter project.',
+              },
+              'org': <String, dynamic>{
+                'type': 'string',
+                'description':
+                    'Organization identifier in reverse-domain notation (e.g. com.example).',
               },
               'target_directory': <String, dynamic>{
                 'type': 'string',
@@ -236,6 +233,7 @@ class McpToolRegistry {
       ];
 
   /// Dispatches a `tools/call` invocation to the matching handler.
+  @override
   Future<String> callTool(
     String name,
     Map<String, dynamic> arguments,
@@ -382,6 +380,7 @@ class McpToolRegistry {
       }
     }
 
+    addOption('org', '--org');
     addOption('preset', '--preset');
     addOption('flutter_version', '--flutter-version');
     addOption('state', '--state');

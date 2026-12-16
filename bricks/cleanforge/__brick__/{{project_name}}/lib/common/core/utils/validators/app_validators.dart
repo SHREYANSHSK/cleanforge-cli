@@ -1,6 +1,17 @@
 class Validators {
   Validators._();
 
+  /// Validates that a required field is not null or blank.
+  static String? requiredField(
+    String? value, {
+    String fieldName = 'This field',
+  }) {
+    if (value == null || value.trim().isEmpty) {
+      return '$fieldName is required';
+    }
+    return null;
+  }
+
   /// Validates a name, allowing letters, spaces, and periods.
   static String? validateName(String? value) {
     if (value == null || value.isEmpty) {

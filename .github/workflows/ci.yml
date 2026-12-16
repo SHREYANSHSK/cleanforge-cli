@@ -30,7 +30,7 @@
 #         run: dart analyze --fatal-infos
 
 #       - name: Run unit and integration tests
-#         run: dart test --timeout 10m
+#         run: dart test --timeout 15m
 
 #       - name: Verify architecture stack matrix
 #         run: dart run tool/verify_stacks.dart

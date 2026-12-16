@@ -44,8 +44,9 @@ class CreateCommand extends Command<int> {
       ..addOption(
         'org',
         abbr: 'o',
-        help: 'Organization name (e.g., com.example).',
-        defaultsTo: 'com.example',
+        help:
+            'Organization identifier in reverse-domain notation (e.g. com.mycompany).',
+        defaultsTo: CleanforgeConfig.defaultOrg,
       )
       ..addOption(
         'description',
@@ -187,11 +188,23 @@ class CreateCommand extends Command<int> {
       projectName = resolvedName;
     }
 
+    String? orgOverride;
+    if (results.wasParsed('org')) {
+      orgOverride = (results['org'] as String).trim();
+      if (!isValidOrg(orgOverride)) {
+        _logger.err(
+          'Invalid organization "$orgOverride". '
+          'Organization must use reverse-domain notation matching '
+          r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ (e.g. com.example).',
+        );
+        return ExitCode.usage.code;
+      }
+    }
+
     final packageName = results['package-name'] as String;
-    final org = results['org'] as String;
     final projectDescription = results['description'] as String;
 
-    final config = _resolveConfig(results);
+    final config = _resolveConfig(results, orgOverride: orgOverride);
 
     await FlutterSdkManager.resolveExecutionMode(
       config.flutterVersion,
@@ -218,7 +231,7 @@ class CreateCommand extends Command<int> {
         'project_name': projectName,
         'platforms': platforms.join(','),
         'package_name': packageName,
-        'org': org,
+        'org': config.org,
         'description': projectDescription,
         ...config.toMasonVars(),
       };
@@ -357,7 +370,10 @@ class CreateCommand extends Command<int> {
     return projectName;
   }
 
-  CleanforgeConfig _resolveConfig(ArgResults results) {
+  CleanforgeConfig _resolveConfig(
+    ArgResults results, {
+    String? orgOverride,
+  }) {
     final preset = results['preset'] as String?;
     final flutterVersionOpt = results['flutter-version'] as String?;
     final interactiveFlag = results['interactive'] as bool;
@@ -366,16 +382,19 @@ class CreateCommand extends Command<int> {
     if (preset != null) {
       config = CleanforgeConfig.fromPreset(
         preset,
+        org: orgOverride ?? CleanforgeConfig.defaultOrg,
         flutterVersion:
             flutterVersionOpt ?? FlutterSdkManager.defaultFlutterVersion,
       );
     } else if (interactiveFlag && _isInteractiveTerminal()) {
       config = _runInteractiveWizard(
+        orgOverride: orgOverride,
         flutterVersionOverride: flutterVersionOpt,
       );
     } else {
       config = CleanforgeConfig.fromPreset(
         'production',
+        org: orgOverride ?? CleanforgeConfig.defaultOrg,
         flutterVersion:
             flutterVersionOpt ?? FlutterSdkManager.defaultFlutterVersion,
       );
@@ -387,6 +406,7 @@ class CreateCommand extends Command<int> {
             : null);
 
     return config.copyWith(
+      org: orgOverride,
       flutterVersion: flutterVersionOpt,
       state: stateOverride,
       router: results['router'] as String?,
@@ -400,7 +420,30 @@ class CreateCommand extends Command<int> {
     );
   }
 
-  CleanforgeConfig _runInteractiveWizard({String? flutterVersionOverride}) {
+  String _promptOrg() {
+    while (true) {
+      final input = _logger
+          .prompt(
+            'Organization (e.g. com.example):',
+            defaultValue: CleanforgeConfig.defaultOrg,
+          )
+          .trim();
+      if (isValidOrg(input)) {
+        return input;
+      }
+      _logger.err(
+        'Invalid organization "$input". '
+        'Use reverse-domain notation (e.g. com.example).',
+      );
+    }
+  }
+
+  CleanforgeConfig _runInteractiveWizard({
+    String? orgOverride,
+    String? flutterVersionOverride,
+  }) {
+    final org = orgOverride ?? _promptOrg();
+
     final flutterVersion = flutterVersionOverride ??
         _logger.chooseOne<String>(
           'Flutter SDK version:',
@@ -450,6 +493,7 @@ class CreateCommand extends Command<int> {
     );
 
     return CleanforgeConfig(
+      org: org,
       flutterVersion: flutterVersion,
       state: state,
       router: router,

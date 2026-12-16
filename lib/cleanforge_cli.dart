@@ -14,6 +14,7 @@ export 'src/config/cleanforge_config.dart';
 export 'src/generators/method_slice_generator.dart';
 export 'src/mcp/mcp_config_installer.dart';
 export 'src/mcp/mcp_server.dart';
+export 'src/mcp/mcp_tool_contract.dart' show McpToolHandler;
 export 'src/mcp/mcp_tool_registry.dart';
 export 'src/utils/dart_tool_runner.dart';
 export 'src/utils/flutter_sdk_manager.dart';

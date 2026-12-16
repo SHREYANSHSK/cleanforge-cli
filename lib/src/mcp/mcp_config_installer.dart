@@ -58,8 +58,9 @@ class McpConfigInstaller {
   /// When [isVscode] is `true` (for `.vscode/mcp.json`), includes
   /// `'type': 'stdio'`.
   Map<String, dynamic> resolveServerEntry({bool isVscode = false}) {
-    final pathContext = _isWindows ? p.windows : p.posix;
-    final exeName = pathContext.basename(_resolvedExecutable).toLowerCase();
+    final commandPathContext = _isWindows ? p.windows : p.posix;
+    final exeName =
+        commandPathContext.basename(_resolvedExecutable).toLowerCase();
 
     final Map<String, dynamic> entry;
     if (exeName == 'cleanforge' || exeName == 'cleanforge.exe') {
@@ -88,9 +89,9 @@ class McpConfigInstaller {
   String _resolvePosixCommand() {
     final pathEnv = _environment['PATH'];
     if (pathEnv != null && pathEnv.isNotEmpty) {
-      for (final dir in pathEnv.split(':')) {
+      for (final dir in pathEnv.split(Platform.isWindows ? ';' : ':')) {
         if (dir.isEmpty) continue;
-        final candidate = p.posix.join(dir, 'cleanforge');
+        final candidate = p.join(dir, 'cleanforge');
         if (File(candidate).existsSync()) {
           return candidate;
         }
@@ -99,7 +100,7 @@ class McpConfigInstaller {
 
     final home = homeDirectory ?? _environment['HOME'];
     if (home != null && home.isNotEmpty) {
-      final pubCacheCandidate = p.posix.join(
+      final pubCacheCandidate = p.join(
         home,
         '.pub-cache',
         'bin',
@@ -178,21 +179,19 @@ class McpConfigInstaller {
   Future<List<String>> installGlobal({Set<McpClient>? clients}) async {
     final home = _resolveHomeDirectory();
     final targetClients = clients ?? McpClient.values.toSet();
-    final pathContext = _isWindows ? p.windows : p.posix;
-
     final written = <String>[];
     for (final client in targetClients) {
       final String targetPath = switch (client) {
-        McpClient.claude => pathContext.join(home, '.claude.json'),
-        McpClient.cursor => pathContext.join(home, '.cursor', 'mcp.json'),
-        McpClient.gemini => pathContext.join(home, '.gemini', 'settings.json'),
-        McpClient.antigravity => pathContext.join(
+        McpClient.claude => p.join(home, '.claude.json'),
+        McpClient.cursor => p.join(home, '.cursor', 'mcp.json'),
+        McpClient.gemini => p.join(home, '.gemini', 'settings.json'),
+        McpClient.antigravity => p.join(
             home,
             '.gemini',
             'config',
             'mcp_config.json',
           ),
-        McpClient.vscode => pathContext.join(
+        McpClient.vscode => p.join(
             home,
             '.copilot',
             'mcp-config.json',

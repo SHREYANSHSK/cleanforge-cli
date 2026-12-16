@@ -2,6 +2,7 @@ import 'package:{{package_name}}/common/core/utils/errors/exceptions.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 {{#has_local_storage}}
 import 'package:{{package_name}}/common/resources/storage_resources/local_client.dart';
+import 'package:{{package_name}}/common/resources/storage_resources/local_keys.dart';
 {{/has_local_storage}}
 
 abstract class {{feat.pascalCase()}}LocalDataSource {
@@ -15,7 +16,7 @@ class {{feat.pascalCase()}}LocalDataSourceImpl
   final Map<String, String> _memoryCache = <String, String>{};
 {{/has_local_storage}}
 
-  // TODO(ai): Define storage cache key and serialize/deserialize {{feat.pascalCase()}}Model.
+  // TODO(ai): Define cache key constants in LocalKeys (lib/common/resources/storage_resources/local_keys.dart) and serialize/deserialize {{feat.pascalCase()}}Model.
   @override
   Future<void> cacheData(String key, String value) async {
     try {

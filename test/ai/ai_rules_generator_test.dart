@@ -143,5 +143,30 @@ void main() {
         expect(content, isNot(contains('Strict 3-layer')));
       }
     });
+
+    test(
+        'enforces UI resource, theme, routing, validator, widget, and storage guardrails across all rule files',
+        () async {
+      final config = CleanforgeConfig.fromPreset('production');
+      await const AiRulesGenerator().generate(tempDir, config);
+
+      for (final relPath in AiRulesGenerator.ruleFileRelativePaths) {
+        final content = File(p.join(tempDir.path, relPath)).readAsStringSync();
+        expect(content, contains('AppTextStyles'));
+        expect(content, contains('common/core/theme/'));
+        expect(content, contains('common/resources/'));
+        expect(content, contains('AppSizes'));
+        expect(content, contains('AppGaps'));
+        expect(content, contains('AppColors'));
+        expect(content, contains('AppStrings'));
+        expect(content, contains('AppRouter'));
+        expect(content, contains('common/core/utils/'));
+        expect(content, contains('Validators'));
+        expect(content, contains('presentation/widgets/'));
+        expect(content, contains('common/widgets/'));
+        expect(content, contains('storage_resources/'));
+        expect(content, contains('LocalKeys'));
+      }
+    });
   });
 }

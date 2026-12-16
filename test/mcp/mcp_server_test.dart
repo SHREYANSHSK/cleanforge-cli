@@ -65,6 +65,45 @@ void main() {
       return decoded as Map<String, dynamic>;
     }
 
+    test('handles initialization and deferred tool discovery', () async {
+      final server = McpServer(
+        input: inputController.stream,
+        output: outputSink,
+      );
+      final serverFuture = server.serve();
+
+      final initRes = await sendRequest(<String, dynamic>{
+        'jsonrpc': '2.0',
+        'id': 1,
+        'method': 'initialize',
+        'params': <String, dynamic>{
+          'protocolVersion': McpServer.protocolVersion,
+          'capabilities': <String, dynamic>{},
+          'clientInfo': <String, dynamic>{
+            'name': 'test-client',
+            'version': '1.0.0',
+          },
+        },
+      });
+      final initResult = initRes['result'] as Map<String, dynamic>;
+      expect(initResult['protocolVersion'], McpServer.protocolVersion);
+
+      final listRes = await sendRequest(<String, dynamic>{
+        'jsonrpc': '2.0',
+        'id': 2,
+        'method': 'tools/list',
+      });
+      final tools =
+          (listRes['result'] as Map<String, dynamic>)['tools'] as List<dynamic>;
+      expect(
+        tools.map((tool) => (tool as Map<String, dynamic>)['name']),
+        contains('inspect_architecture'),
+      );
+
+      await inputController.close();
+      await serverFuture;
+    });
+
     test(
       'handles JSON-RPC lifecycle and end-to-end CleanForge tool execution',
       () async {

@@ -186,5 +186,85 @@ void main() {
       },
       timeout: const Timeout(Duration(minutes: 5)),
     );
+
+    test(
+      'create (--org com.acme --preset production --no-interactive) persists org '
+      'and remove home --force removes starter home feature cleanly',
+      () async {
+        const projectName = 'my_app';
+        final projectDir = Directory(p.join(tempDir.path, projectName));
+
+        final hasFlutter = await _hasFlutterCli();
+        if (!hasFlutter) {
+          projectDir.createSync(recursive: true);
+        }
+
+        Directory.current = tempDir;
+        final createCode = await runner.run([
+          'create',
+          projectName,
+          '--org',
+          'com.acme',
+          '--preset',
+          'production',
+          if (!hasFlutter) '--yes',
+          '--no-interactive',
+        ]);
+        expect(createCode, equals(ExitCode.success.code));
+
+        final yamlFile = File(p.join(projectDir.path, 'cleanforge.yaml'));
+        expect(yamlFile.existsSync(), isTrue);
+        expect(yamlFile.readAsStringSync(), contains('org: "com.acme"'));
+        final loadedConfig = CleanforgeConfig.fromYamlFile(yamlFile);
+        expect(loadedConfig.org, equals('com.acme'));
+
+        final homeLibDir = Directory(
+          p.join(projectDir.path, 'lib', 'features', 'home'),
+        );
+        final homeTestDir = Directory(
+          p.join(projectDir.path, 'test', 'features', 'home'),
+        );
+        expect(homeLibDir.existsSync(), isTrue);
+        expect(homeTestDir.existsSync(), isTrue);
+
+        Directory.current = projectDir;
+        final removeCode = await runner.run(['remove', 'home', '--force']);
+        expect(removeCode, equals(ExitCode.success.code));
+
+        expect(homeLibDir.existsSync(), isFalse);
+        expect(homeTestDir.existsSync(), isFalse);
+
+        final routesFile =
+            File(p.join(projectDir.path, 'lib', 'routes', 'app_routes.dart'));
+        final routerFile =
+            File(p.join(projectDir.path, 'lib', 'routes', 'app_router.dart'));
+        final slFile = File(
+          p.join(projectDir.path, 'lib', 'app', 'di', 'service_locator.dart'),
+        );
+        final endpointsFile = File(
+          p.join(
+            projectDir.path,
+            'lib',
+            'common',
+            'resources',
+            'network_resources',
+            'api_endpoints.dart',
+          ),
+        );
+
+        for (final file in [routesFile, routerFile, slFile, endpointsFile]) {
+          final content = file.readAsStringSync();
+          expect(content, isNot(contains('CLEANFORGE:home')));
+        }
+        expect(routesFile.readAsStringSync(), isNot(contains("'/home'")));
+        expect(routerFile.readAsStringSync(), isNot(contains('HomePage')));
+        expect(slFile.readAsStringSync(), isNot(contains('HomeCubit')));
+        expect(
+          endpointsFile.readAsStringSync(),
+          isNot(contains('homeDataEndPoint')),
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+    );
   });
 }

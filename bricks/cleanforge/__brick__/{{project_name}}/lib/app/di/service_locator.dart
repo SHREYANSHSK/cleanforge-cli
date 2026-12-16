@@ -9,6 +9,7 @@ import 'package:{{package_name}}/common/resources/network_resources/rest_client/
 import 'package:{{package_name}}/common/resources/network_resources/rest_client/clients/http_client/http_client.dart';
 {{/is_http}}
 import 'package:{{package_name}}/common/resources/network_resources/rest_client/rest_client.dart';
+// [CLEANFORGE:home:START]
 import 'package:{{package_name}}/features/home/data/datasources/local/home_local_datasource.dart';
 import 'package:{{package_name}}/features/home/data/datasources/remote/home_remote_datasource.dart';
 import 'package:{{package_name}}/features/home/data/repositories/home_repository_impl.dart';
@@ -22,6 +23,7 @@ import 'package:{{package_name}}/features/home/presentation/cubit/home_cubit.dar
 {{#is_bloc}}
 import 'package:{{package_name}}/features/home/presentation/bloc/home_bloc.dart';
 {{/is_bloc}}
+// [CLEANFORGE:home:END]
 
 final GetIt sl = GetIt.instance;
 
@@ -44,6 +46,7 @@ Future<void> setupServiceLocator() async {
   );
 {{/is_http}}
 
+  // [CLEANFORGE:home:START]
   // Home Feature
   sl.registerLazySingleton<HomeRemoteDataSource>(
     () => HomeRemoteDataSourceImpl(sl<RestClient>()),
@@ -86,4 +89,5 @@ Future<void> setupServiceLocator() async {
     ),
   );
 {{/is_bloc}}
+  // [CLEANFORGE:home:END]
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:yaml/yaml.dart';
 
 import '../utils/flutter_sdk_manager.dart';
+import '../utils/validators.dart';
 
 /// Exception thrown when `cleanforge.yaml` is missing, malformed, or contains
 /// unsupported architectural values.
@@ -27,6 +28,7 @@ class CleanforgeConfigException implements FormatException {
 class CleanforgeConfig {
   /// Creates a [CleanforgeConfig] and validates all enum fields.
   CleanforgeConfig({
+    this.org = defaultOrg,
     this.flutterVersion = FlutterSdkManager.defaultFlutterVersion,
     required this.state,
     required this.router,
@@ -44,10 +46,12 @@ class CleanforgeConfig {
   /// `riverpod`, or `rapid`).
   factory CleanforgeConfig.fromPreset(
     String preset, {
+    String org = defaultOrg,
     String flutterVersion = FlutterSdkManager.defaultFlutterVersion,
   }) {
     return switch (preset) {
       'production' => CleanforgeConfig(
+          org: org,
           flutterVersion: flutterVersion,
           state: 'cubit',
           router: 'go_router',
@@ -59,6 +63,7 @@ class CleanforgeConfig {
           generateRules: true,
         ),
       'riverpod' => CleanforgeConfig(
+          org: org,
           flutterVersion: flutterVersion,
           state: 'riverpod',
           router: 'go_router',
@@ -70,6 +75,7 @@ class CleanforgeConfig {
           generateRules: true,
         ),
       'rapid' => CleanforgeConfig(
+          org: org,
           flutterVersion: flutterVersion,
           state: 'getx',
           router: 'go_router',
@@ -90,10 +96,12 @@ class CleanforgeConfig {
   /// Legacy GetX fallback configuration when `cleanforge.yaml` is absent in an
   /// existing project.
   factory CleanforgeConfig.legacyDefaults({
+    String org = defaultOrg,
     String flutterVersion = 'system',
     bool leanDomain = false,
   }) {
     return CleanforgeConfig(
+      org: org,
       flutterVersion: flutterVersion,
       state: 'getx',
       router: 'go_router',
@@ -136,6 +144,8 @@ class CleanforgeConfig {
         'Invalid cleanforge.yaml: root document must be a YAML mapping.',
       );
     }
+
+    final org = _readOrg(decoded);
 
     final flutterVersion = _readString(
       decoded,
@@ -218,6 +228,7 @@ class CleanforgeConfig {
     }
 
     return CleanforgeConfig(
+      org: org,
       flutterVersion: flutterVersion,
       state: state,
       router: router,
@@ -229,6 +240,9 @@ class CleanforgeConfig {
       generateRules: generateRules,
     );
   }
+
+  /// Default reverse-domain organization identifier.
+  static const defaultOrg = 'com.example';
 
   /// Supported presets.
   static const allowedPresets = <String>['production', 'riverpod', 'rapid'];
@@ -264,6 +278,9 @@ class CleanforgeConfig {
 
   /// Supported error handling options.
   static const allowedErrorHandlings = <String>['result', 'fpdart'];
+
+  /// Organization identifier in reverse-domain notation (e.g. `'com.example'`).
+  final String org;
 
   /// Pinned Flutter SDK version (`'3.50.2'`, `'3.47.9'`, `'3.44.9'`, or `'system'`).
   final String flutterVersion;
@@ -301,6 +318,12 @@ class CleanforgeConfig {
 
   /// Validates all fields against allowed enum values.
   void validate() {
+    if (!isValidOrg(org)) {
+      throw CleanforgeConfigException(
+        'Invalid value "$org" for "org". '
+        'Organization must use reverse-domain notation (e.g., com.example).',
+      );
+    }
     _ensureAllowed('flutter_version', flutterVersion, allowedFlutterVersions);
     _ensureAllowed('architecture.state', state, allowedStates);
     _ensureAllowed('architecture.router', router, allowedRouters);
@@ -324,6 +347,7 @@ class CleanforgeConfig {
 
   /// Returns a new [CleanforgeConfig] with the specified fields replaced.
   CleanforgeConfig copyWith({
+    String? org,
     String? flutterVersion,
     String? state,
     String? router,
@@ -335,6 +359,7 @@ class CleanforgeConfig {
     bool? generateRules,
   }) {
     return CleanforgeConfig(
+      org: org ?? this.org,
       flutterVersion: flutterVersion ?? this.flutterVersion,
       state: state ?? this.state,
       router: router ?? this.router,
@@ -354,6 +379,7 @@ class CleanforgeConfig {
 # CleanForge project configuration
 # Persisted by `cleanforge create` and read automatically by `cleanforge feature`.
 
+org: "$org"
 flutter_version: "$flutterVersion"
 
 architecture:
@@ -373,6 +399,7 @@ ai:
   /// Converts every setting into Mason template variables plus derived booleans.
   Map<String, dynamic> toMasonVars() {
     return <String, dynamic>{
+      'org': org,
       'flutter_version': flutterVersion,
       'dart_sdk_constraint':
           FlutterSdkManager.dartSdkConstraintFor(flutterVersion),
@@ -411,6 +438,7 @@ ai:
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is CleanforgeConfig &&
+        other.org == org &&
         other.flutterVersion == flutterVersion &&
         other.state == state &&
         other.router == router &&
@@ -424,6 +452,7 @@ ai:
 
   @override
   int get hashCode => Object.hash(
+        org,
         flutterVersion,
         state,
         router,
@@ -446,6 +475,26 @@ ai:
         'Allowed values: ${allowed.join(', ')}.',
       );
     }
+  }
+
+  static String _readOrg(YamlMap map) {
+    if (!map.containsKey('org') || map['org'] == null) {
+      return defaultOrg;
+    }
+    final raw = map['org'];
+    if (raw is! String) {
+      throw CleanforgeConfigException(
+        'Invalid type for "org": expected String, got ${raw.runtimeType}.',
+      );
+    }
+    final value = raw.trim();
+    if (!isValidOrg(value)) {
+      throw CleanforgeConfigException(
+        'Invalid value "$value" for "org". '
+        'Organization must use reverse-domain notation (e.g., com.example).',
+      );
+    }
+    return value;
   }
 
   static String _readString(

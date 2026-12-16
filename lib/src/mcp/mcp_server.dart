@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../version.dart';
-import 'mcp_tool_registry.dart';
+import 'mcp_tool_contract.dart';
+import 'mcp_tool_registry.dart' deferred as tool_registry;
 
 /// Self-contained stdio JSON-RPC 2.0 MCP server for `cleanforge_cli`.
 class McpServer {
@@ -12,17 +13,17 @@ class McpServer {
   McpServer({
     Stream<List<int>>? input,
     IOSink? output,
-    McpToolRegistry? registry,
+    McpToolHandler? registry,
   })  : _input = input ?? stdin,
         _output = output ?? stdout,
-        _registry = registry ?? const McpToolRegistry();
+        _registry = registry;
 
   /// Supported Model Context Protocol version.
   static const String protocolVersion = '2024-11-05';
 
   final Stream<List<int>> _input;
   final IOSink _output;
-  final McpToolRegistry _registry;
+  McpToolHandler? _registry;
 
   /// Runs the newline-delimited JSON-RPC 2.0 read/dispatch loop until [input]
   /// closes.
@@ -106,10 +107,11 @@ class McpServer {
         );
 
       case 'tools/list':
+        final registry = await _loadRegistry();
         return _resultResponse(
           id: id,
           result: <String, dynamic>{
-            'tools': _registry.toolSchemas,
+            'tools': registry.toolSchemas,
           },
         );
 
@@ -129,7 +131,8 @@ class McpServer {
             : const <String, dynamic>{};
 
         try {
-          final text = await _registry.callTool(toolName, toolArgs);
+          final registry = await _loadRegistry();
+          final text = await registry.callTool(toolName, toolArgs);
           return _resultResponse(
             id: id,
             result: <String, dynamic>{
@@ -177,6 +180,11 @@ class McpServer {
           message: 'Method not found: $method',
         );
     }
+  }
+
+  Future<McpToolHandler> _loadRegistry() async {
+    await tool_registry.loadLibrary();
+    return _registry ??= tool_registry.McpToolRegistry();
   }
 
   Map<String, dynamic> _resultResponse({
