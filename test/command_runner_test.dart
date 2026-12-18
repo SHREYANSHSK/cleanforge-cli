@@ -529,6 +529,80 @@ void main() {
       }
     }, timeout: const Timeout(Duration(minutes: 2)));
 
+    test(
+        'CreateCommand prompts for organization with presets unless non-interactive',
+        () async {
+      final tempDir =
+          Directory.systemTemp.createTempSync('cleanforge_preset_org_');
+      try {
+        Directory.current = tempDir;
+        Directory('${tempDir.path}/interactive_preset_app').createSync();
+        Directory('${tempDir.path}/non_interactive_preset_app').createSync();
+
+        when(
+          () => logger.prompt(
+            'Organization (e.g. com.example):',
+            defaultValue: 'com.example',
+          ),
+        ).thenReturn('com.acme');
+
+        final createCommand = CreateCommand(
+          logger: logger,
+          isInteractiveTerminal: () => true,
+          fvmChecker: () async => true,
+        );
+        final localRunner = CommandRunner<int>('cleanforge', 'test')
+          ..addCommand(createCommand);
+
+        final interactiveExitCode = await localRunner.run([
+          'create',
+          'interactive_preset_app',
+          '--preset',
+          'rapid',
+          '--platforms',
+          'ios',
+          '--flutter-version',
+          'system',
+          '--no-ai-rules',
+          '--yes',
+        ]);
+        expect(interactiveExitCode, equals(ExitCode.success.code));
+
+        final nonInteractiveExitCode = await localRunner.run([
+          'create',
+          'non_interactive_preset_app',
+          '--preset',
+          'rapid',
+          '--platforms',
+          'ios',
+          '--flutter-version',
+          'system',
+          '--no-ai-rules',
+          '--yes',
+          '--no-interactive',
+        ]);
+        expect(nonInteractiveExitCode, equals(ExitCode.success.code));
+
+        final interactiveConfig = CleanforgeConfig.fromYamlFile(
+          File('${tempDir.path}/interactive_preset_app/cleanforge.yaml'),
+        );
+        final nonInteractiveConfig = CleanforgeConfig.fromYamlFile(
+          File('${tempDir.path}/non_interactive_preset_app/cleanforge.yaml'),
+        );
+        expect(interactiveConfig.org, equals('com.acme'));
+        expect(nonInteractiveConfig.org, equals(CleanforgeConfig.defaultOrg));
+        verify(
+          () => logger.prompt(
+            'Organization (e.g. com.example):',
+            defaultValue: 'com.example',
+          ),
+        ).called(1);
+      } finally {
+        Directory.current = originalCwd;
+        tempDir.deleteSync(recursive: true);
+      }
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
     test('CreateCommand rejects invalid --org value', () async {
       final createCommand = CreateCommand(
         logger: logger,

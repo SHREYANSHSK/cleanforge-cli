@@ -201,6 +201,12 @@ class CreateCommand extends Command<int> {
       }
     }
 
+    if (orgOverride == null &&
+        results['interactive'] == true &&
+        _isInteractiveTerminal()) {
+      orgOverride = _promptOrg();
+    }
+
     final packageName = results['package-name'] as String;
     final projectDescription = results['description'] as String;
 

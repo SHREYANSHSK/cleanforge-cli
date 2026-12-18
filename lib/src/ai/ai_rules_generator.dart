@@ -198,7 +198,7 @@ $useCasesUtilTree        validators/
         app_gaps.dart                 # AppGaps (vertical & horizontal SizedBox gaps)
         app_gradients.dart            # AppGradients reusable gradients
         app_sizes.dart                # AppSizes (ScreenUtil dimensions, radii, font sizes)
-        app_strings.dart              # AppStrings centralized UI copy
+        app_strings.dart              # AppStrings reusable static strings (labels, hints, errors, messages)
         app_text_styles.dart          # AppTextStyles typography tokens
       multimedia_resources/
         app_icons.dart                # AppIcons icon constants
