@@ -11,10 +11,10 @@ class RAppBarTheme {
     scrolledUnderElevation: 0,
     backgroundColor: Colors.transparent,
     surfaceTintColor: Colors.transparent,
-    iconTheme: IconThemeData(color: AppColors.black, size: AppSizes.v24),
+    iconTheme: IconThemeData(color: AppColors.black, size: AppSizes.iconLg),
     actionsIconTheme: IconThemeData(
       color: AppColors.primary,
-      size: AppSizes.v24,
+      size: AppSizes.iconLg,
     ),
   );
 
@@ -24,10 +24,10 @@ class RAppBarTheme {
     scrolledUnderElevation: 0,
     backgroundColor: Colors.transparent,
     surfaceTintColor: Colors.transparent,
-    iconTheme: IconThemeData(color: AppColors.white, size: AppSizes.v24),
+    iconTheme: IconThemeData(color: AppColors.white, size: AppSizes.iconLg),
     actionsIconTheme: IconThemeData(
       color: AppColors.primary,
-      size: AppSizes.v24,
+      size: AppSizes.iconLg,
     ),
   );
 }

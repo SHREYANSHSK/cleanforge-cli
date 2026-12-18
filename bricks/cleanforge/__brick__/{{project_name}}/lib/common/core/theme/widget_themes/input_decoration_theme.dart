@@ -16,135 +16,135 @@ class RTextFormFieldTheme {
     suffixIconColor: AppColors.primary,
 
     // Text styles
-    hintStyle: AppTextStyles.interNormalRegular.copyWith(
-      color: AppColors.black2,
+    hintStyle: AppTextStyles.bodyLarge.copyWith(
+      color: AppColors.surfaceDark,
     ),
-    labelStyle: AppTextStyles.interExtraSmallMedium.copyWith(
-      color: AppColors.black2,
+    labelStyle: AppTextStyles.labelSmall.copyWith(
+      color: AppColors.surfaceDark,
     ),
-    floatingLabelStyle: AppTextStyles.interExtraSmallMedium.copyWith(
+    floatingLabelStyle: AppTextStyles.labelSmall.copyWith(
       color: AppColors.primary,
     ),
-    errorStyle: AppTextStyles.interExtraSmallRegular.copyWith(
+    errorStyle: AppTextStyles.bodySmall.copyWith(
       color: AppColors.red,
       height: 1.2,
     ),
-    helperStyle: AppTextStyles.interExtraSmallRegular.copyWith(
-      color: AppColors.black4,
+    helperStyle: AppTextStyles.bodySmall.copyWith(
+      color: AppColors.borderDark,
     ),
 
     // Content padding
     contentPadding: EdgeInsets.symmetric(
-      horizontal: AppSizes.w16,
-      vertical: AppSizes.h16,
+      horizontal: AppSizes.lg,
+      vertical: AppSizes.lg,
     ),
 
     // Borders
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.borderThin),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.borderThin),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.blue, width: AppSizes.w2),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.blue, width: AppSizes.borderThick),
     ),
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
       borderSide: const BorderSide(color: AppColors.red),
     ),
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.red, width: AppSizes.w2),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.red, width: AppSizes.borderThick),
     ),
   );
 
   static InputDecorationTheme darkInputDecorationTheme = InputDecorationTheme(
     errorMaxLines: 3,
     filled: true,
-    fillColor: AppColors.black6,
+    fillColor: AppColors.surfaceElevated,
 
     // Icon colors
     prefixIconColor: AppColors.primary,
     suffixIconColor: AppColors.primary,
 
     // Text styles
-    hintStyle: AppTextStyles.interNormalRegular.copyWith(
-      color: AppColors.white2,
+    hintStyle: AppTextStyles.bodyLarge.copyWith(
+      color: AppColors.mutedLight,
     ),
-    labelStyle: AppTextStyles.interExtraSmallMedium.copyWith(
-      color: AppColors.white2,
+    labelStyle: AppTextStyles.labelSmall.copyWith(
+      color: AppColors.mutedLight,
     ),
-    floatingLabelStyle: AppTextStyles.interExtraSmallMedium.copyWith(
+    floatingLabelStyle: AppTextStyles.labelSmall.copyWith(
       color: AppColors.primary,
     ),
-    errorStyle: AppTextStyles.interExtraSmallRegular.copyWith(
+    errorStyle: AppTextStyles.bodySmall.copyWith(
       color: AppColors.red,
       height: 1.2,
     ),
-    helperStyle: AppTextStyles.interExtraSmallRegular.copyWith(
-      color: AppColors.white2,
+    helperStyle: AppTextStyles.bodySmall.copyWith(
+      color: AppColors.mutedLight,
     ),
 
     // Content padding
     contentPadding: EdgeInsets.symmetric(
-      horizontal: AppSizes.h16,
-      vertical: AppSizes.v12,
+      horizontal: AppSizes.lg,
+      vertical: AppSizes.md,
     ),
 
     // Borders
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.borderThin),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.borderThin),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.w2),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.borderThick),
     ),
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.red, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.red, width: AppSizes.borderThin),
     ),
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.red, width: AppSizes.w2),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.red, width: AppSizes.borderThick),
     ),
     disabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.white2, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.mutedLight, width: AppSizes.borderThin),
     ),
   );
 
   // Custom theme for specific use cases
   static InputDecorationTheme searchFieldTheme = InputDecorationTheme(
     filled: true,
-    fillColor: AppColors.black6,
-    hintStyle: AppTextStyles.interSmallRegular.copyWith(
-      color: AppColors.white2,
+    fillColor: AppColors.surfaceElevated,
+    hintStyle: AppTextStyles.bodyMedium.copyWith(
+      color: AppColors.mutedLight,
     ),
     prefixIconColor: AppColors.primary,
     contentPadding: EdgeInsets.symmetric(
-      horizontal: AppSizes.h12,
-      vertical: AppSizes.v12,
+      horizontal: AppSizes.md,
+      vertical: AppSizes.md,
     ),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
       borderSide: BorderSide.none,
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
       borderSide: BorderSide.none,
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      borderSide: BorderSide(color: AppColors.primary, width: AppSizes.borderThin),
     ),
   );
 }

@@ -11,18 +11,18 @@ class RCardTheme {
     elevation: 2,
     margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      side: const BorderSide(color: AppColors.black2, width: 1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      side: const BorderSide(color: AppColors.surfaceDark, width: 1),
     ),
   );
 
   static CardTheme darkCardTheme = CardTheme(
-    color: AppColors.black5,
+    color: AppColors.surfaceDarkest,
     shadowColor: AppColors.white,
     elevation: 2,
     margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
       side: const BorderSide(color: AppColors.white, width: 1),
     ),
   );

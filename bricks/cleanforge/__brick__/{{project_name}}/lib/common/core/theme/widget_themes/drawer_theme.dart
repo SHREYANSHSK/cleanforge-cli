@@ -9,12 +9,12 @@ class RDrawerTheme {
     shadowColor: AppColors.primaryLight,
     backgroundColor: AppColors.white,
     surfaceTintColor: AppColors.primary,
-    scrimColor: AppColors.black3,
+    scrimColor: AppColors.overlayDark,
   );
 
   static DrawerThemeData darkDrawerTheme = DrawerThemeData(
     elevation: 2,
-    backgroundColor: AppColors.black6,
+    backgroundColor: AppColors.surfaceElevated,
     surfaceTintColor: AppColors.primary,
     scrimColor: AppColors.black.withOpacity(0.7),
   );

@@ -8,13 +8,13 @@ class RCheckboxTheme {
 
   /// Customizable Light Text Theme
   static CheckboxThemeData lightCheckboxTheme = CheckboxThemeData(
-    side: BorderSide(width: AppSizes.w1, color: AppColors.black4),
+    side: BorderSide(width: AppSizes.borderThin, color: AppColors.borderDark),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.v4),
+      borderRadius: BorderRadius.circular(AppSizes.radiusXs),
     ),
     checkColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.selected)) {
-        return AppColors.black4;
+        return AppColors.borderDark;
       } else {
         return AppColors.black;
       }
@@ -30,9 +30,9 @@ class RCheckboxTheme {
 
   /// Customizable Dark Text Theme
   static CheckboxThemeData darkCheckboxTheme = CheckboxThemeData(
-    side: BorderSide(width: AppSizes.w1, color: AppColors.white),
+    side: BorderSide(width: AppSizes.borderThin, color: AppColors.white),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.v4),
+      borderRadius: BorderRadius.circular(AppSizes.radiusXs),
     ),
     checkColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.selected)) {

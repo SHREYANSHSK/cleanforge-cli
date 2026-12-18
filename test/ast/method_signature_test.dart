@@ -109,5 +109,86 @@ void main() {
       expect(sig.featurePascalName, equals('OrderItems'));
       expect(sig.featureCamelName, equals('orderItems'));
     });
+
+    test(
+        'parses endpoints without path variables into static const APIEndpoints declaration',
+        () {
+      final sig = MethodSignature(
+        featureName: 'orders',
+        methodName: 'getOrders',
+        rawReturnType: 'List<Order>',
+        rawParams: 'int page',
+        rawEndpoint: 'api/v1/orders',
+      );
+      expect(sig.hasCustomEndpoint, isTrue);
+      expect(sig.endpointPath, equals('/api/v1/orders'));
+      expect(sig.pathVariables, isEmpty);
+      expect(sig.apiEndpointMemberName, equals('getOrdersEndPoint'));
+      expect(
+        sig.apiEndpointDeclaration,
+        equals("  static const String getOrdersEndPoint = '/api/v1/orders';"),
+      );
+      expect(sig.nonPathParams,
+          equals([const ParamSpec(type: 'int', name: 'page')]));
+    });
+
+    test(
+        r'extracts path variables ({var}, :var, $var, ${var}) and separates query/body params',
+        () {
+      final braceSig = MethodSignature(
+        featureName: 'orders',
+        methodName: 'updateOrderItem',
+        rawReturnType: 'bool',
+        rawParams: 'String orderId, int itemId, String status',
+        rawEndpoint: '/orders/{orderId}/items/{itemId}',
+      );
+      expect(braceSig.pathVariables, equals(['orderId', 'itemId']));
+      expect(braceSig.dartEndpointPath,
+          equals('/orders/\$orderId/items/\$itemId'));
+      expect(
+        braceSig.apiEndpointDeclaration,
+        equals(
+          "  static String updateOrderItemEndPoint(String orderId, int itemId) => '/orders/\$orderId/items/\$itemId';",
+        ),
+      );
+      expect(
+        braceSig.nonPathParams,
+        equals([const ParamSpec(type: 'String', name: 'status')]),
+      );
+
+      final colonSig = MethodSignature(
+        featureName: 'products',
+        methodName: 'getProductById',
+        rawEndpoint: '/products/:productId',
+      );
+      expect(colonSig.pathVariables, equals(['productId']));
+      expect(colonSig.dartEndpointPath, equals('/products/\$productId'));
+      expect(
+        colonSig.apiEndpointDeclaration,
+        equals(
+          "  static String getProductByIdEndPoint(Object productId) => '/products/\$productId';",
+        ),
+      );
+
+      final dollarSig = MethodSignature(
+        featureName: 'users',
+        methodName: 'getUser',
+        rawEndpoint: '/users/\${userId}/profile/\$tab',
+      );
+      expect(dollarSig.pathVariables, equals(['userId', 'tab']));
+      expect(
+          dollarSig.dartEndpointPath, equals('/users/\$userId/profile/\$tab'));
+    });
+
+    test('defaults endpoint when omitted', () {
+      final sig = MethodSignature(
+        featureName: 'orders',
+        methodName: 'getOrders',
+      );
+      expect(sig.hasCustomEndpoint, isFalse);
+      expect(sig.endpointPath, equals('/orders/get-orders'));
+      expect(sig.pathVariables, isEmpty);
+      expect(sig.apiEndpointMemberName, equals('getOrdersEndPoint'));
+    });
   });
 }

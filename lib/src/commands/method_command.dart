@@ -41,6 +41,13 @@ class MethodCommand extends Command<int> {
         help: 'HTTP verb override (get, post, put, patch, delete).',
         allowed: MethodSignature.allowedHttpVerbs,
       )
+      ..addOption(
+        'endpoint',
+        abbr: 'e',
+        help:
+            'API endpoint path added to APIEndpoints (e.g. "/orders" or "/orders/{id}"). '
+            'Supports {var}, :var, and \$var path variables.',
+      )
       ..addFlag(
         'dry-run',
         negatable: false,
@@ -144,6 +151,19 @@ class MethodCommand extends Command<int> {
       }
     }
 
+    var rawEndpoint = (results['endpoint'] as String?)?.trim();
+    if ((rawEndpoint == null || rawEndpoint.isEmpty) &&
+        !results.wasParsed('endpoint') &&
+        results['interactive'] == true &&
+        _isInteractiveTerminal()) {
+      rawEndpoint = _logger
+          .prompt(
+            'API endpoint path (optional, e.g. /orders or /orders/{id}):',
+            defaultValue: '',
+          )
+          .trim();
+    }
+
     final rawParams = results['params'] as String?;
     final httpVerb = results['http'] as String?;
     final dryRun = results['dry-run'] as bool;
@@ -156,6 +176,7 @@ class MethodCommand extends Command<int> {
         rawReturnType: rawReturnType,
         rawParams: rawParams,
         httpVerb: httpVerb,
+        rawEndpoint: rawEndpoint,
       );
     } on FormatException catch (e) {
       _logger.err(e.message);
@@ -182,7 +203,7 @@ class MethodCommand extends Command<int> {
     if (dryRun) {
       _logger.info(
         'Dry run preview for `${signature.featureName}.${signature.methodName}` '
-        '(HTTP ${signature.httpVerb.toUpperCase()}):',
+        '(HTTP ${signature.httpVerb.toUpperCase()}, endpoint: ${signature.endpointPath}):',
       );
       for (final edit in edits) {
         final badge = edit.isNewFile

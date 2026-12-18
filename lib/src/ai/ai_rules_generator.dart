@@ -137,6 +137,12 @@ ${_renderCoreBody(config)}''';
 '''
         : '';
 
+    final routerExamples = config.router == 'auto_route'
+        ? '''     - WRONG: `context.router.pushNamed('/products')`
+     - RIGHT: `context.router.pushNamed(AppRoutes.products)` (or `context.router.push(const ProductsRoute())`)'''
+        : '''     - WRONG: `context.go('/products')`, `context.push('/products/details')`, `context.replace('/login')`
+     - RIGHT: `context.go(AppRoutes.products)`, `context.push(AppRoutes.products)`, `context.replace(AppRoutes.login)`''';
+
     final useCasesUtilTree = config.leanDomain
         ? ''
         : '''
@@ -174,17 +180,17 @@ lib/
   common/
     core/
       theme/
-        theme.dart                    # AppTheme (lightTheme / darkTheme)
+        theme.dart                    # AppTheme (Material 3 ColorScheme lightTheme / darkTheme)
         theme_controller.dart         # ThemeController (persistence & switching)
         widget_themes/                # Material widget themes (appbar, button, card, text, input, etc.)
       utils/
         errors/
-          exceptions.dart             # Typed data-layer Exceptions
+          exceptions.dart             # Typed data-layer Exceptions (APIException, NoInternetException, StorageException)
           failures.dart               # Domain-layer Failure classes
 $resultTree        helpers/
           helpers.dart                # Shared pure utility & formatting helpers
         logger/
-          app_logger.dart             # Centralized Log utility
+          app_logger.dart             # Centralized kDebugMode-guarded Log utility
         navigator_observer/
           app_navigator_observer.dart # Route lifecycle observer
         type_def/
@@ -194,12 +200,12 @@ $useCasesUtilTree        validators/
     resources/
       app_resources.dart              # Barrel export for app_resources/*
       app_resources/
-        app_colors.dart               # AppColors palette tokens
-        app_gaps.dart                 # AppGaps (vertical & horizontal SizedBox gaps)
-        app_gradients.dart            # AppGradients reusable gradients
-        app_sizes.dart                # AppSizes (ScreenUtil dimensions, radii, font sizes)
+        app_colors.dart               # AppColors semantic ARGB hex palette tokens
+        app_gaps.dart                 # AppGaps (const SizedBox gaps aligned with AppSizes)
+        app_gradients.dart            # AppGradients reusable 2+-stop gradients
+        app_sizes.dart                # AppSizes (const 4pt/8pt spacing, radii, icons, breakpoints)
         app_strings.dart              # AppStrings reusable static strings (labels, hints, errors, messages)
-        app_text_styles.dart          # AppTextStyles typography tokens
+        app_text_styles.dart          # AppTextStyles (semantic Material 3 TextTheme + mono roles)
       multimedia_resources/
         app_icons.dart                # AppIcons icon constants
         app_images.dart               # AppImages asset path constants
@@ -233,6 +239,9 @@ test/
   features/
     <feature_name>/
   widget_test.dart
+docs/                                 # Optional ADRs, API notes, and setup guides
+CHANGELOG.md                          # Keep a Changelog history ([Unreleased] section)
+README.md                             # Project overview, setup, and active architecture docs
 cleanforge.yaml
 .fvmrc
 ```
@@ -244,12 +253,12 @@ $useCaseNote
 
 ## 3. Mandatory CLI Guardrails
 - **NEVER** manually create a feature folder or feature boilerplate under `lib/features/`. Run `cleanforge feature <snake_case_name>` first.
-- **NEVER** manually add an endpoint or method across Data, Domain, Presentation, DI, and Tests. Run `cleanforge method <feature_name> <methodName> --return "<Type>" --params "<Type name>"` first.
+- **NEVER** manually add an endpoint or method across Data, Domain, Presentation, DI, and Tests. Run `cleanforge method <feature_name> <methodName> --return "<Type>" --params "<Type name>" --endpoint "<path>"` first (supports `{var}`, `:var`, and `\$var` path variables).
 - **NEVER** manually edit shared registry files outside feature markers:
   - `lib/app/di/service_locator.dart`
   - `lib/routes/app_router.dart`
   - `lib/routes/app_routes.dart`
-  - `lib/common/resources/network_resources/api_endpoints.dart`
+  - `lib/common/resources/network_resources/api_endpoints.dart` (when modifying or updating an existing feature's endpoint path, edit **only** inside its `// [CLEANFORGE:<feature>:START]` ... `// [CLEANFORGE:<feature>:END]` block and keep the markers intact)
 - Only feature-scoped generated blocks may be edited by automation:
   - `// [CLEANFORGE:<feature>:START]`
   - `// [CLEANFORGE:<feature>:END]`
@@ -261,36 +270,68 @@ $useCaseNote
 1. **Explore & Utilize Existing Project Folders First:**
    - Before writing any UI, helper, network, storage, or data code, inspect `lib/app/`, `lib/common/core/`, `lib/common/resources/`, `lib/common/widgets/`, and `lib/routes/`.
    - **NEVER** duplicate existing utilities, themes, resources, or widgets. Reuse and extend the existing centralized files.
-2. **Typography & Theming (`AppTextStyles` & `lib/common/core/theme/`):**
-   - **NEVER** hardcode `TextStyle(...)`, `Color(0xFF...)`, or inline theme overrides inside feature pages or widgets.
-   - **ALWAYS** use `AppTextStyles` (`lib/common/resources/app_resources/app_text_styles.dart`) for all text styling and `AppTheme` / `ThemeController` (`lib/common/core/theme/theme.dart`, `lib/common/core/theme/theme_controller.dart`, `lib/common/core/theme/widget_themes/*`) for theme tokens and `lib/common/resources/app_resources/app_colors.dart`, `lib/common/resources/app_resources/app_gradients.dart` for adding or implementing colors and gradients.
-   - If a new widget theme or typography token is needed, add it to `lib/common/core/theme/widget_themes/` or `app_text_styles.dart` first and reference it.
+2. **Typography, Colors, Gradients & Theming (`AppTextStyles`, `AppColors`, `AppGradients`, `lib/common/core/theme/`):**
+   - **NEVER** hardcode `TextStyle(...)`, `GoogleFonts.*(...)`, `Color(0xFF...)`, `Colors.*`, `LinearGradient(...)`, or inline `ThemeData` overrides inside feature pages or widgets:
+     - WRONG: `Text('Title', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFF1A1A1A)))`
+     - RIGHT: `Text(AppStrings.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.cardBackground))` (or `AppTextStyles.monoBody` for code/tabular text)
+     - WRONG: `Container(decoration: BoxDecoration(color: Colors.black, gradient: LinearGradient(colors: [Colors.cyan, Colors.purple])))`
+     - RIGHT: `Container(decoration: const BoxDecoration(color: AppColors.black, gradient: AppGradients.cyanPurpleGradient))`
+     - WRONG: `AppColors.black2`, `AppColors.white2`, `AppColors.purplebg`, `Color.fromRGBO(17, 17, 17, 1)`, or `LinearGradient(colors: [AppColors.black])`
+     - RIGHT: `AppColors.surfaceDark`, `AppColors.mutedLight`, `AppColors.purpleBg`, `Color(0xFF111111)`, and `AppGradients.blackGradient` (always ≥ 2 color stops)
+     - WRONG: Reading deprecated `Theme.of(context).primaryColor` or `secondaryHeaderColor`, or reusing `lightAppBarTheme` inside `darkTheme`
+     - RIGHT: `Theme.of(context).colorScheme.primary` / `.surface` and matching `darkAppBarTheme` in `AppTheme.darkTheme`
+   - **ALWAYS** use `AppTextStyles` (`lib/common/resources/app_resources/app_text_styles.dart`), `AppColors` (`app_colors.dart`), `AppGradients` (`app_gradients.dart`), and `AppTheme` / `ThemeController` (`lib/common/core/theme/theme.dart`, `theme_controller.dart`, `widget_themes/*`).
+   - If a new widget theme, color, gradient, or typography token is needed, add it to `lib/common/core/theme/widget_themes/`, `app_colors.dart`, `app_gradients.dart`, or `app_text_styles.dart` first and reference it.
 3. **Design Tokens & App Resources (`lib/common/resources/`):**
-   - **NEVER** hardcode magic numbers for spacing, padding, border radii, gaps (`SizedBox(height: 16)`), static UI strings, icons, images, or gradients directly in UI pages.
-   - **ALWAYS** use or add constants inside `lib/common/resources/app_resources/` (`AppSizes`, `AppGaps`, `AppColors`, `AppStrings`, `AppGradients`, `AppTextStyles`, or `lib/common/resources/app_resources.dart`) and `lib/common/resources/multimedia_resources/` (`AppIcons`, `AppImages`).
+   - **NEVER** hardcode magic numbers for spacing, padding, sizes, gaps, static UI strings, icons, or asset image paths directly in UI pages or widgets:
+     - WRONG: `SizedBox(height: 16)`, `SizedBox(width: 12)`, `EdgeInsets.symmetric(horizontal: 16, vertical: 12)`
+     - RIGHT: `AppGaps.h16`, `AppGaps.w12`, `EdgeInsets.symmetric(horizontal: AppSizes.lg, vertical: AppSizes.md)`
+     - WRONG: `Text('Page Not Found')`, `Icon(Icons.home)`, `Image.asset('assets/images/sampleImages.png')`
+     - RIGHT: `Text(AppStrings.pageNotFound)`, `Icon(AppIcons.home)`, `Image.asset(AppImages.homeBackground)`
+   - **ALWAYS** use or add constants inside `lib/common/resources/app_resources/` (`AppSizes`, `AppGaps`, `AppColors`, `AppStrings`, `AppGradients`, `AppTextStyles`, or barrel `lib/common/resources/app_resources.dart`) and `lib/common/resources/multimedia_resources/` (`AppIcons`, `AppImages`).
 4. **Centralized Navigation (`AppRouter` & `AppRoutes`):**
-   - **NEVER** call `Navigator.push(...)` or scatter raw route string literals (`'/home'`, `'/login'`) across widgets or controllers.
-   - **ALWAYS** navigate using `AppRouter` (`lib/routes/app_router.dart`) and route constants defined in `AppRoutes` (`lib/routes/app_routes.dart`).
-5. **Validators, Errors, Formatters & Helpers (`lib/common/core/utils/`):**
-   - **NEVER** write inline validation logic, regexes, date/currency formatters, or helper functions inside `*_page.dart` or state controllers/cubits/blocs/providers.
+   - **NEVER** call `Navigator.push(...)` or pass raw route string literals (`'/home'`, `'/products'`, `'/login'`) to ANY navigation method (`context.go`, `context.push`, `context.goNamed`, `context.pushNamed`, `context.replace`, `context.router.pushNamed`, `Get.toNamed`, etc.).
+   - **ALWAYS** import `lib/routes/app_routes.dart` and pass `AppRoutes.<routeName>` constants:
+$routerExamples
+   - **ALWAYS** configure routes in `AppRouter` (`lib/routes/app_router.dart`) referencing `AppRoutes.<routeName>` constants (never string literals) and keep GoRouter `name` distinct from `path` (e.g., `path: AppRoutes.home, name: 'home'`). If a new route constant is needed, add it inside the feature's `// [CLEANFORGE:<feature>:START/END]` block in `lib/routes/app_routes.dart` first and wire it in `app_router.dart` using `AppRoutes.<name>`.
+5. **Validators, Logging, Errors, Formatters & Helpers (`lib/common/core/utils/`):**
+   - **NEVER** write inline validation logic, regexes, `print(...)` calls, ad-hoc formatters, or helper functions inside `*_page.dart` or state controllers/cubits/blocs/providers:
+     - WRONG: `validator: (v) => v == null || !v.contains('@') ? 'Invalid email' : null`
+     - RIGHT: `validator: Validators.validateEmail` (or `validator: (v) => Validators.requiredField(v, fieldName: 'Order ID')`)
+     - WRONG: `print('Error loading orders: \$e')`, `debugPrint(e.toString())`
+     - RIGHT: `Log.error('Error loading orders', e, stackTrace)`
    - Place and reuse all form validators in `lib/common/core/utils/validators/app_validators.dart` (`Validators`: `requiredField`, `validateEmail`, `validateName`, `validatePassword`, `validateLoginPassword`, etc.).
-   - Define custom exceptions in `lib/common/core/utils/errors/exceptions.dart` and domain failures in `lib/common/core/utils/errors/failures.dart`.
-   - Place shared helpers, logging, and typedefs in `lib/common/core/utils/helpers/helpers.dart`, `lib/common/core/utils/logger/app_logger.dart` (`Log`), and `lib/common/core/utils/type_def/type_def.dart`.
+   - Define custom exceptions in `lib/common/core/utils/errors/exceptions.dart` (`APIException`, `NoInternetException`, `StorageException`) and domain failures in `lib/common/core/utils/errors/failures.dart`. Keep exception constructors pure (no async I/O or storage-clearing side effects); check `e.isUnauthorized` and handle `NoInternetException` inside repositories.
+   - Place shared helpers, `kDebugMode`-guarded logging (`Log` with `DevelopmentFilter`), and typedefs in `lib/common/core/utils/helpers/helpers.dart`, `lib/common/core/utils/logger/app_logger.dart`, and `lib/common/core/utils/type_def/type_def.dart`.
 6. **Strict Two-Tier Widget Decomposition (`presentation/widgets/` vs `lib/common/widgets/`):**
    - Keep `lib/features/<feature>/presentation/pages/<feature>_page.dart` thin and declarative—only page scaffolding, state listener/builder wiring, and high-level layout composition.
-   - Feature-level common widgets (used within a single feature, such as cards, list items, or feature-specific forms) **MUST** be extracted into `lib/features/<feature>/presentation/widgets/`.
-   - Project-level common widgets (reusable across multiple features, such as primary buttons, custom text fields, loading overlays, error views, and empty-state widgets) **MUST** be placed in `lib/common/widgets/` and imported into feature pages.
+   - WRONG: Building a 150-line order card or custom toast/button inline inside `orders_page.dart`, or importing `features/orders/presentation/widgets/order_button.dart` inside `features/profile/`.
+   - RIGHT: Put single-feature cards/forms in `lib/features/orders/presentation/widgets/order_card.dart`, and shared buttons/toasts/overlays/empty states in `lib/common/widgets/`.
 7. **Local Storage, Secure Storage & Cache Keys (`lib/common/resources/storage_resources/`):**
-   - **NEVER** hardcode raw string cache keys (e.g., `'token'`, `'user_cache'`) inside datasources, repositories, or cubits/controllers.
-   - **ALWAYS** check `lib/common/resources/storage_resources/local_keys.dart` (`LocalKeys`) and `local_client.dart` (`LocalClient`) first (and `lib/common/resources/secure_storage_resources/secure_storage_client.dart` for sensitive tokens/credentials).
+   - **NEVER** hardcode raw string storage keys or store sensitive tokens in plain local storage:
+     - WRONG: `localClient.getData('userId')`, `prefs.setString('accessToken', token)`
+     - RIGHT: `localClient.getData(LocalKeys.userId)`, `secureStorageClient.write(key: LocalKeys.accessToken, value: token)`
+   - **ALWAYS** check `lib/common/resources/storage_resources/local_keys.dart` (`LocalKeys`) and `local_client.dart` (`LocalClient`) first (and `lib/common/resources/secure_storage_resources/secure_storage_client.dart` for sensitive tokens/credentials, reusing `LocalKeys.accessToken` rather than duplicating raw strings). Never store non-token IDs (such as `model.id`) in `setAccessToken(...)`—use `setUserId(...)`.
    - If `storage_resources/` does not exist yet (e.g., `local_storage: none` was chosen initially), create `local_keys.dart` (`LocalKeys`) and the storage client inside `lib/common/resources/storage_resources/`, referencing `LocalKeys` for all read/write/delete operations.
 8. **Network & API Endpoints (`lib/common/resources/network_resources/`):**
-   - **NEVER** instantiate `Dio()` or `http.Client()` directly or hardcode endpoint URLs in datasources or UI code.
-   - **ALWAYS** inject `RestClient` (`rest_client/rest_client.dart`), check connectivity via `NetworkInfo` (`network_info/network_info.dart`), and define endpoint paths in `APIEndpoints` (`api_endpoints.dart`).
+   - **NEVER** instantiate `Dio()` or `http.Client()` directly or hardcode endpoint URLs/paths in datasources, repositories, controllers, or UI code:
+     - WRONG: `_restClient.get('/orders')`, `_restClient.get('/orders/\$id')`, `_restClient.post('/api/v1/login', data: ...)`
+     - RIGHT: `_restClient.get(APIEndpoints.getOrdersEndPoint)`, `_restClient.get(APIEndpoints.getOrderByIdEndPoint(id))`
+   - **ALWAYS** inject `RestClient` (`rest_client/rest_client.dart`), keep network clients UI-free (throw `const NoInternetException()` when offline—never call `showToastNotification(...)` or return `null` from `RestClient`), guard response-body logging with `kDebugMode`, validate upload payloads (`FormData` / `http.MultipartRequest`), avoid circular imports between `DioInterceptor` and `DioClient`, and read endpoint paths exclusively from `APIEndpoints` (`lib/common/resources/network_resources/api_endpoints.dart`).
+   - When adding a new method with an endpoint, pass `--endpoint "/path"` (or `--endpoint "/path/{id}"`) to `cleanforge method` so it registers the entry inside the feature's `// [CLEANFORGE:<feature>:START/END]` block in `api_endpoints.dart` and wires the datasource automatically.
+   - When modifying or updating an existing endpoint, update **only** the entry inside that feature's `// [CLEANFORGE:<feature>:START/END]` block in `lib/common/resources/network_resources/api_endpoints.dart` while preserving the scoped markers for clean removal.
 9. **Clean Architecture Dependency Rule & Flutter Lifecycle:**
    - Enforce strict layer direction: `presentation` -> `domain` <- `data`. The `domain` layer must **NEVER** import `package:flutter/material.dart`, `data` models, or HTTP/storage packages.
    - DataSources return Models and throw typed `Exceptions`; Repositories catch `Exceptions`, map Models to Entities via `.toEntity()`, and return typed `Failure`s.
    - Properly dispose `TextEditingController`, `ScrollController`, `FocusNode`, and stream subscriptions; guard `BuildContext` usage across `async` gaps with `mounted` checks; use `const` constructors wherever possible.
+10. **Documentation Maintenance & Production Standards:**
+   - **Update docs in the same change:** Whenever you add, modify, or remove a feature, route, `APIEndpoints` entry, model field, config option, environment variable, or dependency, update the relevant project docs (`README.md`, `CHANGELOG.md`, `docs/`, and Dart doc comments) before finishing.
+   - **Single source of truth:** Keep code, `cleanforge.yaml`, and docs strictly in sync. Verify every documented command, file path, route constant, and endpoint example exists in the repository; never copy stale examples or speculate about unimplemented behavior.
+   - **Public API Dartdoc (`///`):** Add concise, behavior-focused `///` doc comments to public classes, entities, repositories, use cases, services, controllers/cubits/blocs/notifiers, and non-trivial methods—covering intent, parameters, return values, and thrown exceptions/failures. Avoid noisy comments that merely repeat the symbol name.
+   - **Keep a Changelog (`CHANGELOG.md`):** Record user-visible or architectural changes under `## [Unreleased]` using standard categories (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`). Follow Semantic Versioning for releases.
+   - **Feature & API documentation (`README.md` / `docs/`):** Keep `README.md` setup instructions, prerequisites, run/test commands, and feature overview current. Document non-obvious architectural decisions or trade-offs as short ADRs under `docs/adr/` (context, decision, consequences) when introducing new patterns, dependencies, or layer exceptions.
+   - **Clean up obsolete docs:** When removing or refactoring a feature (e.g., via `cleanforge remove <feature_name>`), remove or update stale references, dead links, and outdated diagrams or screenshots.
+   - **Security hygiene in docs:** **NEVER** write real API keys, tokens, passwords, signing keys, or production credentials in documentation or code examples; always use clearly marked placeholders (e.g., `<API_KEY>`, `<BASE_URL>`).
 
 ## 5. Complete CLI Command Reference
 - `cleanforge --help` / `cleanforge <command> --help`: show usage and command options.
@@ -312,9 +353,9 @@ $useCaseNote
   - `--mode new_project|existing_project`, `--package-name`, `--description`, `--platforms`, `--on-conflict`, `--yes`
 - `cleanforge feature <snake_case_name> [options]`: scaffold a feature and wire it.
   - `--name`, `--lean / --no-lean`, `--tests / --no-tests`, `--skip-existing`, `--dry-run`
-- `cleanforge method <feature_name> <camelCaseMethod> [options]`: evolve an existing feature vertically.
-  - `--return/-r`, `--params/-p`, `--http get|post|put|patch|delete`, `--dry-run`, `--interactive / --no-interactive`
-  - PowerShell: `cleanforge --% method <feature_name> <methodName> --return "<Type>" --params "<Type name>"`
+- `cleanforge method <feature_name> <camelCaseMethod> [options]`: evolve an existing feature vertically and register its endpoint in `APIEndpoints`.
+  - `--return/-r`, `--params/-p`, `--http get|post|put|patch|delete`, `--endpoint/-e "<path>"` (supports `{var}`, `:var`, `\$var`), `--dry-run`, `--interactive / --no-interactive`
+  - PowerShell: `cleanforge --% method <feature_name> <methodName> --return "<Type>" --params "<Type name>" --endpoint "/path/{id}"`
 - `cleanforge remove <feature_name> [--force/-f]`: delete a feature (including `home`) and strip its scoped wiring.
 - `cleanforge sync-rules [--force/-f]`: regenerate CLAUDE.md, GEMINI.md, Cursor rules, Agent Skill, and workspace MCP configs from `cleanforge.yaml`.
 - `cleanforge mcp`: start the native stdio JSON-RPC 2.0 Model Context Protocol server for AI IDE integrations.
@@ -323,7 +364,7 @@ $useCaseNote
 Useful `dart`/`flutter` commands:
 - `dart format .`
 - `dart analyze --fatal-infos`
-- `dart test --timeout 15m`
+- `dart test`
 - `dart test test/path/to/test.dart`
 - `flutter pub get`
 - `flutter run`
@@ -364,7 +405,8 @@ MCP workflow rules:
 5. Implement domain contracts first, then data mapping, then datasources/repositories, then presentation (keeping `*_page.dart` thin and extracting widgets to `presentation/widgets/` or `lib/common/widgets/`), then tests.
 6. Use real feature names and package imports; do not leave placeholder identifiers, endpoints, hardcoded styles/sizes/keys, or TODO markers unresolved.
 7. Regenerate code when annotations require it.
-8. Run formatting, analysis, tests, and any relevant build or dry-run command.
+8. Update affected documentation (`README.md`, `CHANGELOG.md`, `docs/`, and `///` doc comments for new/changed public APIs) and remove stale references.
+9. Run formatting, analysis, tests, and any relevant build or dry-run command.
 
 Implementation order:
 1. Domain Entity fields and immutable constructor/equality behavior.
@@ -373,6 +415,7 @@ Implementation order:
 4. Repository interface and implementation.
 5. UseCase (strict mode only), DI registration, Cubit/Bloc/Riverpod/GetX state, and thin UI pages + extracted widgets using `AppTextStyles`, `AppTheme`, `AppSizes`, `AppGaps`, `AppColors`, `AppStrings`, `AppIcons`, `AppRouter`, and `Validators`.
 6. Unit/widget tests covering success, failure/loading/empty states, and parameter mapping.
+7. Documentation updates: `///` doc comments on public APIs, `README.md` (setup/features/commands), `CHANGELOG.md` (`[Unreleased]`), and `docs/` for architectural decisions.
 
 Follow stack-specific conventions:
 $errorConvention$buildRunnerConvention
@@ -390,8 +433,11 @@ Before finishing an implementation, verify:
 - The focused test suite passes; run `dart test` for final cross-project verification.
 - Build runner output is committed/generated as required by the active serialization/router/state stack.
 - Every `TODO(ai):` anchor in the edited slice has been replaced or intentionally satisfied.
+- No raw route string literals exist in navigation calls (`context.go('/...')`, `context.push('/...')`, etc.); all navigation uses `AppRoutes.<name>`.
+- No raw endpoint string literals exist in `_restClient.<verb>('/...')` calls; all endpoints are defined in `APIEndpoints` inside scoped `CLEANFORGE` markers and referenced via `APIEndpoints.<name>`.
 - No feature marker, temporary file, placeholder endpoint, hardcoded style/color/size/cache-key, or duplicate scoped block remains.
 - Feature removal remains reversible and does not affect neighboring features.
+- Affected docs (`README.md`, `CHANGELOG.md` under `[Unreleased]`, `docs/`, and `///` doc comments on new/changed public APIs) are updated, accurate, free of dead links, and contain no real secrets or tokens.
 
 Do not report success unless the changed code is formatted and validated with the smallest relevant test command.
 ''';

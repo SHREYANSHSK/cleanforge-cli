@@ -2,6 +2,33 @@
 
 All notable changes to the CleanForge CLI project are documented in this file.
 
+## [Unreleased]
+
+### Added
+- `--endpoint` (`-e`) flag on `cleanforge method` supporting static paths and path variables (e.g., `/items/{id}`), automatically wiring declarations into `APIEndpoints` inside scoped `// [CLEANFORGE:<feature>:START/END]` blocks and passing path/query/body arguments in the remote datasource.
+- `endpoint` parameter support on the MCP `add_method` tool.
+- `NoInternetException` in `lib/common/core/utils/errors/exceptions.dart` for offline network failures without UI coupling.
+- Material 3 light and dark `ColorScheme` definitions in `AppTheme`.
+- Expanded `AiRulesGenerator` with concrete `WRONG` / `RIGHT` examples for `APIEndpoints`, `AppRoutes`, typography, colors, gradients, spacing, gaps, strings, icons, images, validators, logging, storage, and widget decomposition, plus documentation-maintenance rules.
+
+### Changed
+- Refactored `AppSizes`, `AppGaps`, and `AppTextStyles` to semantic Material 3 / 4pt–8pt design tokens powered by `GoogleFonts.inter` / `GoogleFonts.jetBrainsMono` and removed `flutter_screenutil` (`ScreenUtilInit`).
+- Standardized `AppColors` to ARGB hex literals (`Color(0xAARRGGBB)`) and semantic camelCase names (`surfaceDark`, `surfaceElevated`, `borderDark`, `overlayDark`, `mutedLight`, `purpleBg`, `redBg`, `yellowBg`, `greenBg`, `blueBg`, etc.) and updated all widget theme references.
+- Removed UI toast calls from `DioClient` and `HttpClient`; both now throw `NoInternetException` when offline, and `DioClient.upload` validates `FormData`.
+- Guarded `Log` output and `DioClient.logResponse` body pretty-printing with `kDebugMode`.
+- Updated `SecureStorageClient` to reuse `LocalKeys.accessToken` when local storage is enabled.
+- Updated `README.md` and brick help messages (`bricks/cleanforge/hooks/src/help_message.dart`, `bricks/cleanforge_feature/hooks/src/help_message.dart`) for `--endpoint`, `APIEndpoints`, `AppRoutes`, and updated design tokens.
+
+### Fixed
+- Fixed `AppTheme.darkTheme` using `RAppBarTheme.lightAppBarTheme` instead of `RAppBarTheme.darkAppBarTheme`.
+- Fixed `AppGradients.blackGradient` having only 1 color stop (violating Flutter's `LinearGradient` assertion).
+- Fixed circular import between `DioInterceptor` and `DioClient`.
+- Removed fire-and-forget async storage-clearing side effect from the `APIException` constructor; added `isUnauthorized` getter handled cleanly in `HomeRepositoryImpl`.
+- Fixed `HomeRepositoryImpl` storing `model.id` as an access token (now calls `localDataSource.setUserId(model.id)`).
+- Fixed `AppRouter` (GoRouter) setting route `name` equal to URL `path` (`AppRoutes.home`); now uses `name: 'home'`.
+- Fixed `outlined_button_theme.dart` border radius token (`AppSizes.f16` -> `AppSizes.radiusMd`).
+- Fixed MCP `_generateFeature` referencing `rest_client/api_endpoints.dart` instead of `api_endpoints.dart`.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

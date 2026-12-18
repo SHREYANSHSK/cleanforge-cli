@@ -11,9 +11,9 @@ class RFloatingActionButtonTheme {
     backgroundColor: AppColors.primary,
     foregroundColor: AppColors.black,
     disabledElevation: 0,
-    iconSize: AppSizes.v24,
+    iconSize: AppSizes.iconLg,
     shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.v16)),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg)),
     elevation: 0,
   );
 
@@ -23,9 +23,9 @@ class RFloatingActionButtonTheme {
     backgroundColor: AppColors.primary,
     foregroundColor: AppColors.black,
     disabledElevation: 0,
-    iconSize: AppSizes.v24,
+    iconSize: AppSizes.iconLg,
     shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.v16)),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg)),
     elevation: 0,
   );
 }

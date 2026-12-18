@@ -13,11 +13,11 @@ class RDropdownMenuTheme {
       backgroundColor: WidgetStateProperty.all<Color>(AppColors.cardBackground),
       shape: WidgetStateProperty.all<OutlinedBorder>(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.r8),
+          borderRadius: BorderRadius.circular(AppSizes.radiusSm),
         ),
       ),
       side: WidgetStateProperty.all<BorderSide>(
-        const BorderSide(color: AppColors.white2),
+        const BorderSide(color: AppColors.mutedLight),
       ),
     ),
   );
@@ -26,14 +26,14 @@ class RDropdownMenuTheme {
   static DropdownMenuThemeData darkDropdownMenuTheme = DropdownMenuThemeData(
     inputDecorationTheme: RTextFormFieldTheme.darkInputDecorationTheme,
     menuStyle: MenuStyle(
-      backgroundColor: WidgetStateProperty.all<Color>(AppColors.black2),
+      backgroundColor: WidgetStateProperty.all<Color>(AppColors.surfaceDark),
       shape: WidgetStateProperty.all<OutlinedBorder>(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.r8),
+          borderRadius: BorderRadius.circular(AppSizes.radiusSm),
         ),
       ),
       side: WidgetStateProperty.all<BorderSide>(
-        const BorderSide(color: AppColors.black4),
+        const BorderSide(color: AppColors.borderDark),
       ),
     ),
   );

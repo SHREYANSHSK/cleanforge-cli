@@ -1,13 +1,11 @@
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
-import 'package:toastification/toastification.dart';
 import 'package:{{package_name}}/common/core/utils/errors/exceptions.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 import 'package:{{package_name}}/common/resources/network_resources/network_info/network_info.dart';
 import 'package:{{package_name}}/common/resources/network_resources/rest_client/rest_client.dart';
 import 'package:{{package_name}}/common/resources/secure_storage_resources/secure_storage_client.dart';
-import 'package:{{package_name}}/common/widgets/toast_message.dart';
 
 class HttpClient extends RestClient {
   HttpClient({required this.networkInfo, http.Client? client})
@@ -45,19 +43,16 @@ class HttpClient extends RestClient {
     return result;
   }
 
-  Future<bool> _ensureConnected() async {
-    if (await networkInfo.isConnected()) return true;
-    showToastNotification(
-      title: 'No Internet',
-      body: 'Looks like you are not connected to the internet.',
-      messageType: ToastificationType.error,
-    );
-    return false;
+  Future<void> _ensureConnected() async {
+    if (!await networkInfo.isConnected()) {
+      throw const NoInternetException();
+    }
   }
 
   dynamic _decodeResponse(http.Response response) {
     Log.verbose(
-        'API Response (${response.statusCode}) ${response.request?.url}');
+      'API Response (${response.statusCode}) ${response.request?.url}',
+    );
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return null;
       return jsonDecode(response.body);
@@ -78,7 +73,7 @@ class HttpClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     final target = _buildUri(uri, queryParameters);
     Log.verbose('API Request: GET $target');
     final response = await _client.get(
@@ -96,7 +91,7 @@ class HttpClient extends RestClient {
     String? contentType = 'application/json',
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     final target = _buildUri(uri, queryParameters);
     Log.verbose('API Request: POST $target');
     final response = await _client.post(
@@ -115,7 +110,7 @@ class HttpClient extends RestClient {
     String? contentType = 'application/json',
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     final target = _buildUri(uri, queryParameters);
     Log.verbose('API Request: PUT $target');
     final response = await _client.put(
@@ -133,7 +128,7 @@ class HttpClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     final target = _buildUri(uri, queryParameters);
     Log.verbose('API Request: PATCH $target');
     final response = await _client.patch(
@@ -151,7 +146,7 @@ class HttpClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     final target = _buildUri(uri, queryParameters);
     Log.verbose('API Request: DELETE $target');
     final response = await _client.delete(
@@ -169,10 +164,11 @@ class HttpClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     void Function(int, int)? onSendProgress,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     if (formData is! http.MultipartRequest) {
       throw ArgumentError(
-          'HttpClient.upload expects an http.MultipartRequest.');
+        'HttpClient.upload expects an http.MultipartRequest.',
+      );
     }
     final headers = await _buildHeaders(null, null);
     formData.headers.addAll(headers);

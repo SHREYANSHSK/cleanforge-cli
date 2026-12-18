@@ -6,13 +6,26 @@ All notable changes to the "cleanforge" brick will be documented in this file.
 
 ### Added
 - Soft-freeze migration notice in `post_gen.dart` (shown when invoked outside `cleanforge_cli`) and `README.md`.
-
-### Added
 - Paired unit tests for the starter `home` feature under `test/features/home/`.
+- Material 3 light and dark `ColorScheme` definitions in `AppTheme`.
+- `NoInternetException` in `lib/common/core/utils/errors/exceptions.dart`.
 
 ### Changed
-- Stored access tokens with `flutter_secure_storage` in `SecureStorageClient`.
-- Updated `help_message.dart` next steps to include `cleanforge method` and `cleanforge sync-rules`.
+- Refactored `AppSizes`, `AppGaps`, and `AppTextStyles` to semantic Material 3 / 4pt–8pt tokens and removed `flutter_screenutil` (`ScreenUtilInit`).
+- Standardized `AppColors` to ARGB hex literals and semantic camelCase names (`surfaceDark`, `surfaceElevated`, `borderDark`, `overlayDark`, `mutedLight`, `purpleBg`, `redBg`, `yellowBg`, `greenBg`, `blueBg`, etc.) and updated all widget theme references.
+- Stored access tokens with `flutter_secure_storage` in `SecureStorageClient` (reusing `LocalKeys.accessToken` when local storage is enabled).
+- Removed UI toast calls from `DioClient` and `HttpClient`; both throw `NoInternetException` when offline, and `DioClient.upload` validates `FormData`.
+- Guarded `Log` output and `DioClient.logResponse` body pretty-printing with `kDebugMode`.
+- Updated `help_message.dart` next steps to include `cleanforge method --endpoint`, `APIEndpoints`/`AppRoutes` guidance, and `cleanforge sync-rules`.
+
+### Fixed
+- Fixed `AppTheme.darkTheme` using `RAppBarTheme.lightAppBarTheme` instead of `RAppBarTheme.darkAppBarTheme`.
+- Fixed `AppGradients.blackGradient` having only 1 color stop.
+- Fixed circular import between `DioInterceptor` and `DioClient`.
+- Removed async storage-clearing side effect from the `APIException` constructor; added `isUnauthorized` getter handled in `HomeRepositoryImpl`.
+- Fixed `HomeRepositoryImpl` calling `setAccessToken(model.id)` instead of `setUserId(model.id)`.
+- Fixed `AppRouter` (GoRouter) duplicating `AppRoutes.home` as the route `name` (now uses `name: 'home'`).
+- Fixed `outlined_button_theme.dart` using `AppSizes.f16` for border radius.
 
 ## [2.0.0] - 2026-12-12
 

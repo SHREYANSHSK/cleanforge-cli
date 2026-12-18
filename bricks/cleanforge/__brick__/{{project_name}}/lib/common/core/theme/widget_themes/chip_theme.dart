@@ -9,30 +9,30 @@ class RChipTheme {
     backgroundColor: AppColors.primaryLight,
     selectedColor: AppColors.primary,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      side: BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      side: BorderSide(color: AppColors.primary, width: AppSizes.borderThin),
     ),
     deleteIconColor: AppColors.black,
     padding: EdgeInsets.symmetric(
-      horizontal: AppSizes.h12,
-      vertical: AppSizes.v8,
+      horizontal: AppSizes.md,
+      vertical: AppSizes.sm,
     ),
     side: const BorderSide(color: AppColors.primary),
     checkmarkColor: AppColors.white,
   );
 
   static ChipThemeData darkChipTheme = ChipThemeData(
-    disabledColor: AppColors.black3,
-    backgroundColor: AppColors.black6,
+    disabledColor: AppColors.overlayDark,
+    backgroundColor: AppColors.surfaceElevated,
     selectedColor: AppColors.primary,
     padding: EdgeInsets.symmetric(
-      horizontal: AppSizes.h12,
-      vertical: AppSizes.v8,
+      horizontal: AppSizes.md,
+      vertical: AppSizes.sm,
     ),
     checkmarkColor: AppColors.black,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.r8),
-      side: BorderSide(color: AppColors.primary, width: AppSizes.w1),
+      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+      side: BorderSide(color: AppColors.primary, width: AppSizes.borderThin),
     ),
     side: const BorderSide(color: AppColors.primary),
   );

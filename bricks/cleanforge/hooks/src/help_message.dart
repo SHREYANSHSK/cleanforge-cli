@@ -34,10 +34,12 @@ void showHelpMessage(HookContext context) {
 
 🚀 Next steps:
 $changeDirectory  • Add a feature: cleanforge feature my_feature
-  • Add a method: cleanforge method my_feature getItems
+  • Add a method: cleanforge method my_feature getItems --endpoint "/items/{id}" --params "String id"
   • Sync AI agent rules: cleanforge sync-rules
   • Remove a feature: cleanforge remove my_feature
   • Review the starter feature in lib/features/home.
+  • Reuse AppRoutes, APIEndpoints, AppColors, AppSizes, AppGaps, and Theme.of(context).textTheme.
+  • Offline HTTP calls throw NoInternetException; Log output is guarded by kDebugMode.
 
 📚 Help and examples:
   • CLI documentation: https://github.com/SHREYANSHSK/cleanforge-cli

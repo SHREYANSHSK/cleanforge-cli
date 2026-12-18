@@ -30,8 +30,9 @@ ${wiringDetails.map((detail) => '  • $detail').join('\n')}
 
 🚀 Next steps:
   • Search for `// TODO(ai):` anchors to implement domain, data, and UI logic.
-  • Review the generated files, tests, and route wiring.
-  • Add a method: cleanforge method $featureName getItems
+  • Review the generated files, tests, APIEndpoints, and AppRoutes wiring.
+  • Add a method: cleanforge method $featureName getItems --endpoint "/$featureName/{id}" --params "String id"
+  • Reuse AppRoutes constants for navigation and APIEndpoints helpers for network calls.
   • Add another feature: cleanforge feature another_feature
   • Remove this feature: cleanforge remove $featureName
     (add --force to skip the confirmation prompt)

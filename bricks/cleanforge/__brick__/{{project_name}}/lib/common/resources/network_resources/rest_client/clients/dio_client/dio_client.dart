@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:toastification/toastification.dart';
+import 'package:{{package_name}}/common/core/utils/errors/exceptions.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 import 'package:{{package_name}}/common/resources/network_resources/network_info/network_info.dart';
 import 'package:{{package_name}}/common/resources/network_resources/rest_client/clients/dio_client/dio_interceptor.dart';
 import 'package:{{package_name}}/common/resources/network_resources/rest_client/rest_client.dart';
 import 'package:{{package_name}}/common/resources/secure_storage_resources/secure_storage_client.dart';
-import 'package:{{package_name}}/common/widgets/toast_message.dart';
 
 class DioClient extends RestClient {
   late final Dio _dio;
@@ -23,7 +23,7 @@ class DioClient extends RestClient {
             contentType: 'application/json',
           ),
         ) {
-    _dio.interceptors.add(DioInterceptor(this));
+    _dio.interceptors.add(const DioInterceptor());
   }
 
   Future<Map<String, String>> _buildAuthHeaders(
@@ -37,11 +37,8 @@ class DioClient extends RestClient {
     return result;
   }
 
-  void logRequest(RequestOptions options) {
-    Log.verbose('API Request: ${options.method} ${options.uri}');
-  }
-
   void logResponse(Response<dynamic> response) {
+    if (!kDebugMode) return;
     Log.verbose(
       'API Response (${response.statusCode}) ${response.requestOptions.uri}:\n'
       '${_encoder.convert(response.data)}',
@@ -57,14 +54,10 @@ class DioClient extends RestClient {
     );
   }
 
-  Future<bool> _ensureConnected() async {
-    if (await networkInfo.isConnected()) return true;
-    showToastNotification(
-      title: 'No Internet',
-      body: 'Looks like you are not connected to the internet.',
-      messageType: ToastificationType.error,
-    );
-    return false;
+  Future<void> _ensureConnected() async {
+    if (!await networkInfo.isConnected()) {
+      throw const NoInternetException();
+    }
   }
 
   @override
@@ -73,7 +66,7 @@ class DioClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     try {
       final response = await _dio.get<dynamic>(
         uri,
@@ -96,7 +89,7 @@ class DioClient extends RestClient {
     String? contentType = 'application/json',
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     try {
       final response = await _dio.post<dynamic>(
         uri,
@@ -123,7 +116,7 @@ class DioClient extends RestClient {
     String? contentType = 'application/json',
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     try {
       final response = await _dio.put<dynamic>(
         uri,
@@ -149,7 +142,7 @@ class DioClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     try {
       final response = await _dio.patch<dynamic>(
         uri,
@@ -172,7 +165,7 @@ class DioClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     Map<String, String>? headers,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
     try {
       final response = await _dio.delete<dynamic>(
         uri,
@@ -195,7 +188,10 @@ class DioClient extends RestClient {
     Map<String, dynamic>? queryParameters,
     void Function(int, int)? onSendProgress,
   }) async {
-    if (!await _ensureConnected()) return null;
+    await _ensureConnected();
+    if (formData is! FormData) {
+      throw ArgumentError('DioClient.upload expects a FormData instance.');
+    }
     try {
       final response = await _dio.post<dynamic>(
         uri,

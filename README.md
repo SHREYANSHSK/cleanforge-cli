@@ -152,21 +152,28 @@ cleanforge feature profile --lean --no-tests
 
 ### `cleanforge method <feature_name> <method_name>`
 
-Inject a new vertical-slice method across an existing feature's Remote DataSource, Domain Repository, Repository Impl, UseCase (if strict domain), DI, Presentation (Cubit/BLoC/Riverpod/GetX), and Unit Tests using `package:analyzer` AST.
+Inject a new vertical-slice method across an existing feature's `APIEndpoints`, Remote DataSource, Domain Repository, Repository Impl, UseCase (if strict domain), DI, Presentation (Cubit/BLoC/Riverpod/GetX), and Unit Tests using `package:analyzer` AST.
 
 | Option / Flag | Alias | Values / Format | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `--return` | `-r` | Dart type (e.g. `List<OrderEntity>`, `bool`, `void`) | `void` | Return type for the method. |
 | `--params` | `-p` | Comma-separated `Type name` pairs | `""` | Method parameter list (e.g. `"String id, int limit"`). |
 | `--http` | — | `get`, `post`, `put`, `patch`, `delete` | Inferred from name | HTTP verb for the Remote DataSource & `APIEndpoints` entry. |
+| `--endpoint` | `-e` | Path string (e.g. `/orders`, `/orders/{id}`) | `/<feature>/<kebab-method>` | API endpoint path registered in `APIEndpoints` inside the feature's scoped block (supports `{var}`, `:var`, and `$var` path variables). |
 | `--dry-run` | — | Boolean flag | `false` | Preview AST edits without modifying files on disk. |
 | `--interactive` / `--no-interactive` | — | Boolean flag | `--interactive` | Prompt for missing signature details when run interactively. |
 
 **Examples:**
 
 ```bash
-cleanforge method orders getOrderById --return "OrderEntity" --params "String id" --http get
-cleanforge method orders cancelOrder --return "bool" --params "String orderId, String reason" --http post --dry-run
+# Endpoint without path variable
+cleanforge method orders getOrders --return "List<OrderEntity>" --params "int page" --endpoint "/orders"
+
+# Endpoint with path variable (supports {id}, :id, and $id)
+cleanforge method orders getOrderById --return "OrderEntity" --params "String id" --endpoint "/orders/{id}" --http get
+
+# Endpoint with path variable + body params (dry run)
+cleanforge method orders cancelOrder --return "bool" --params "String orderId, String reason" --endpoint "/orders/{orderId}/cancel" --http post --dry-run
 ```
 
 ---
@@ -291,13 +298,13 @@ my_app/
 │   │   └── di/                       # service_locator.dart | core_providers.dart | app_binding.dart
 │   ├── common/
 │   │   ├── core/
-│   │   │   ├── theme/                # AppTheme, ThemeController, widget_themes/
+│   │   │   ├── theme/                # AppTheme (M3 ColorSchemes), ThemeController, widget_themes/
 │   │   │   └── utils/                # errors/, helpers/, logger/, navigator_observer/, type_def/, use_cases/, validators/
 │   │   ├── resources/
 │   │   │   ├── app_resources.dart
-│   │   │   ├── app_resources/        # AppColors, AppGaps, AppGradients, AppSizes, AppStrings, AppTextStyles
+│   │   │   ├── app_resources/        # AppColors (hex), AppGaps, AppGradients, AppSizes (4pt/8pt), AppStrings, AppTextStyles (M3)
 │   │   │   ├── multimedia_resources/ # AppIcons, AppImages
-│   │   │   ├── network_resources/    # APIEndpoints, NetworkInfo, RestClient (DioClient/HttpClient)
+│   │   │   ├── network_resources/    # APIEndpoints, NetworkInfo, RestClient (DioClient/HttpClient, NoInternetException)
 │   │   │   ├── secure_storage_resources/ # SecureStorageClient
 │   │   │   └── storage_resources/    # LocalClient & LocalKeys (when local_storage != none)
 │   │   └── widgets/                  # Shared cross-feature UI widgets
@@ -325,7 +332,7 @@ my_app/
    - `generate_feature`: Scaffolds and wires a new feature slice.
    - `add_method`: Injects a vertical-slice method across all layers via AST.
    - `remove_feature`: Deletes a feature and strips its scoped wiring blocks.
-3. **Architecture Guardrails**: The generated `SKILL.md` and IDE rules instruct AI agents to use `cleanforge` CLI/MCP commands for scaffolding, keep `*_page.dart` thin, extract widgets into `presentation/widgets/` or `lib/common/widgets/`, and strictly reuse `AppTextStyles`, `AppTheme`, `AppSizes`, `AppGaps`, `AppColors`, `AppStrings`, `AppIcons`, `AppRouter`, `Validators`, and `LocalKeys` instead of hardcoding values.
+3. **Architecture Guardrails**: The generated `SKILL.md` and IDE rules instruct AI agents to use `cleanforge` CLI/MCP commands for scaffolding, keep `*_page.dart` thin, extract widgets into `presentation/widgets/` or `lib/common/widgets/`, use `APIEndpoints.<name>` exclusively for API calls (updating paths only inside scoped `CLEANFORGE` markers), use `AppRoutes.<name>` constants for all navigation (e.g. `context.go(AppRoutes.products)` instead of `context.go('/products')`), and strictly reuse `Theme.of(context).textTheme` / `AppTextStyles`, `AppTheme`, `AppSizes`, `AppGaps`, `AppColors`, `AppStrings`, `AppIcons`, `AppRouter`, `Validators`, and `LocalKeys` instead of hardcoding values. Starter templates use pure Material 3 / 4pt–8pt tokens (no `flutter_screenutil`), `kDebugMode`-guarded logging, and UI-free network clients throwing `NoInternetException`.
 
 ---
 

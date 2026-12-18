@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// This is an example of commonly use gradient class file
+/// Shared gradient tokens for cards, overlays, and branded surfaces.
 class AppGradients {
-  static const cyanPurpleGradient = LinearGradient(
+  const AppGradients._();
+
+  static const LinearGradient cyanPurpleGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
     colors: [
@@ -12,9 +14,12 @@ class AppGradients {
       AppColors.purple,
     ],
   );
-  static const blackGradient = LinearGradient(
-    begin: Alignment.bottomCenter,
+
+  static const LinearGradient blackGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
     colors: [
+      AppColors.transparent,
       AppColors.black,
     ],
   );

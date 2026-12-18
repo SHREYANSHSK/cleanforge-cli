@@ -10,14 +10,14 @@ class RTextButtonTheme {
   static final lightTextButtonTheme = TextButtonThemeData(
     style: TextButton.styleFrom(
       foregroundColor: AppColors.white,
-      disabledForegroundColor: AppColors.white2,
+      disabledForegroundColor: AppColors.mutedLight,
       backgroundColor: Colors.transparent,
       side: BorderSide.none,
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
-      iconSize: AppSizes.h16,
+      iconSize: AppSizes.iconSm,
       textStyle:
-          AppTextStyles.interMediumRegular.copyWith(color: AppColors.black),
+          AppTextStyles.labelLarge.copyWith(color: AppColors.black),
     ),
   );
 
@@ -25,14 +25,14 @@ class RTextButtonTheme {
   static final darkTextButtonTheme = TextButtonThemeData(
     style: TextButton.styleFrom(
       foregroundColor: AppColors.white,
-      disabledForegroundColor: AppColors.white2,
+      disabledForegroundColor: AppColors.mutedLight,
       backgroundColor: Colors.transparent,
       side: BorderSide.none,
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
-      iconSize: AppSizes.h16,
+      iconSize: AppSizes.iconSm,
       textStyle:
-          AppTextStyles.interMediumRegular.copyWith(color: AppColors.white),
+          AppTextStyles.labelLarge.copyWith(color: AppColors.white),
     ),
   );
 }

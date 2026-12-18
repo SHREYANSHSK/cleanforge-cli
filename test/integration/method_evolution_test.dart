@@ -141,7 +141,7 @@ void main() {
           isFalse,
         );
 
-        // Live execution
+        // Live execution with --endpoint containing a path variable
         expect(
           await runner.run([
             'method',
@@ -151,14 +151,41 @@ void main() {
             'List<Orders>',
             '--params',
             'String userId, int page',
+            '--endpoint',
+            '/users/{userId}/orders',
             '--no-interactive',
           ]),
           equals(ExitCode.success.code),
         );
 
-        expect(remoteDsFile.readAsStringSync(), contains('getOrders'));
+        final apiEndpointsFile = File(
+          p.join(
+            projectDir.path,
+            'lib',
+            'common',
+            'resources',
+            'network_resources',
+            'api_endpoints.dart',
+          ),
+        );
+        final apiEndpointsContent = apiEndpointsFile.readAsStringSync();
         expect(
-          AstCodeInjector.hasSyntaxErrors(remoteDsFile.readAsStringSync()),
+          apiEndpointsContent,
+          contains(
+            "static String getOrdersEndPoint(String userId) => '/users/\$userId/orders';",
+          ),
+        );
+        expect(
+          AstCodeInjector.hasSyntaxErrors(apiEndpointsContent),
+          isFalse,
+        );
+
+        final dsContent = remoteDsFile.readAsStringSync();
+        expect(dsContent, contains('getOrders'));
+        expect(dsContent, contains('APIEndpoints.getOrdersEndPoint(userId)'));
+        expect(dsContent, contains("queryParameters: {'page': page}"));
+        expect(
+          AstCodeInjector.hasSyntaxErrors(dsContent),
           isFalse,
         );
 

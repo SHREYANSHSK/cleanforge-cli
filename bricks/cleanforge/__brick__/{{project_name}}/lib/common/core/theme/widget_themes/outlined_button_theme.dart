@@ -10,13 +10,13 @@ class ROutlinedButtonTheme {
   static final lightOutlinedButtonTheme = OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       elevation: 0,
-      foregroundColor: AppColors.black2,
+      foregroundColor: AppColors.surfaceDark,
       side: const BorderSide(color: AppColors.primary),
-      textStyle: AppTextStyles.interMediumSemiBold,
+      textStyle: AppTextStyles.titleMedium,
       padding: EdgeInsets.symmetric(
-          vertical: AppSizes.h20, horizontal: AppSizes.w20),
+          vertical: AppSizes.xl, horizontal: AppSizes.xl),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.f16)),
+          borderRadius: BorderRadius.circular(AppSizes.radiusLg)),
     ),
   );
 
@@ -25,11 +25,11 @@ class ROutlinedButtonTheme {
     style: OutlinedButton.styleFrom(
       foregroundColor: AppColors.white,
       side: const BorderSide(color: AppColors.black),
-      textStyle: AppTextStyles.interMediumSemiBold,
+      textStyle: AppTextStyles.titleMedium,
       padding: EdgeInsets.symmetric(
-          vertical: AppSizes.h20, horizontal: AppSizes.w20),
+          vertical: AppSizes.xl, horizontal: AppSizes.xl),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.f16)),
+          borderRadius: BorderRadius.circular(AppSizes.radiusLg)),
     ),
   );
 }

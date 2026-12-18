@@ -7,21 +7,21 @@ class RBottomSheetTheme {
 
   static BottomSheetThemeData lightBottomSheetTheme = BottomSheetThemeData(
     showDragHandle: true,
-    backgroundColor: AppColors.black2,
+    backgroundColor: AppColors.surfaceDark,
     dragHandleColor: AppColors.white,
-    modalBackgroundColor: AppColors.black2,
+    modalBackgroundColor: AppColors.surfaceDark,
     constraints: const BoxConstraints(minWidth: double.infinity),
     shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.v16)),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg)),
   );
 
   static BottomSheetThemeData darkBottomSheetTheme = BottomSheetThemeData(
     showDragHandle: true,
-    backgroundColor: AppColors.black6,
+    backgroundColor: AppColors.surfaceElevated,
     dragHandleColor: AppColors.white,
-    modalBackgroundColor: AppColors.black6,
+    modalBackgroundColor: AppColors.surfaceElevated,
     constraints: const BoxConstraints(minWidth: double.infinity),
     shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.v16)),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg)),
   );
 }

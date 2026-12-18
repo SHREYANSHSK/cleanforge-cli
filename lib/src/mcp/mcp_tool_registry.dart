@@ -199,6 +199,11 @@ class McpToolRegistry implements McpToolHandler {
                 'enum': MethodSignature.allowedHttpVerbs,
                 'description': 'HTTP verb override.',
               },
+              'endpoint': <String, dynamic>{
+                'type': 'string',
+                'description':
+                    'API endpoint path to register in APIEndpoints (e.g. "/orders" or "/orders/{id}").',
+              },
               'dry_run': <String, dynamic>{
                 'type': 'boolean',
                 'default': false,
@@ -529,7 +534,6 @@ class McpToolRegistry implements McpToolHandler {
         'common',
         'resources',
         'network_resources',
-        'rest_client',
         'api_endpoints.dart',
       ),
     ]) {
@@ -602,6 +606,7 @@ class McpToolRegistry implements McpToolHandler {
     final returnType = _optionalString(args, 'return_type') ?? 'void';
     final rawParams = _optionalString(args, 'params');
     final httpVerb = _optionalString(args, 'http_verb');
+    final rawEndpoint = _optionalString(args, 'endpoint');
     final dryRun = _optionalBool(args, 'dry_run') ?? false;
 
     final MethodSignature signature;
@@ -612,6 +617,7 @@ class McpToolRegistry implements McpToolHandler {
         rawReturnType: returnType,
         rawParams: rawParams,
         httpVerb: httpVerb,
+        rawEndpoint: rawEndpoint,
       );
     } on FormatException catch (e) {
       throw McpToolException(e.message);
@@ -638,6 +644,8 @@ class McpToolRegistry implements McpToolHandler {
         'feature_name': featureName,
         'method_name': methodName,
         'http_verb': signature.httpVerb,
+        'endpoint': signature.endpointPath,
+        'api_endpoint_member': signature.apiEndpointMemberName,
         'dry_run': true,
         'planned_edits': edits
             .map(
@@ -668,6 +676,8 @@ class McpToolRegistry implements McpToolHandler {
       'feature_name': featureName,
       'method_name': methodName,
       'http_verb': signature.httpVerb,
+      'endpoint': signature.endpointPath,
+      'api_endpoint_member': signature.apiEndpointMemberName,
       'dry_run': false,
       'created_files':
           edits.where((e) => e.isNewFile).map((e) => e.relativePath).toList(),

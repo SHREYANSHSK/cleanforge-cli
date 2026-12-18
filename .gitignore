@@ -7,8 +7,8 @@ build/
 pubspec.lock
 
 # Secrets and local environment variables
-.env
-.env.*
+# .env
+# .env.*
 
 # IDE & OS files
 .idea/

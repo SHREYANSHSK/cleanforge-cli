@@ -30,8 +30,8 @@ ToastificationItem showToastNotification({
 
   return toastification.show(
     context: targetContext,
-    title: Text(title, style: AppTextStyles.interMediumBold),
-    description: Text(body, style: AppTextStyles.interNormalRegular),
+    title: Text(title, style: AppTextStyles.titleMedium),
+    description: Text(body, style: AppTextStyles.bodyMedium),
     autoCloseDuration: const Duration(seconds: 5),
     closeButtonShowType: CloseButtonShowType.onHover,
     dragToClose: true,

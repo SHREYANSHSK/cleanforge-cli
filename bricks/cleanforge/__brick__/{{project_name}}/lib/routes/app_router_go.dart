@@ -11,7 +11,7 @@ import 'package:{{package_name}}/features/home/presentation/pages/home_page.dart
 import 'package:{{package_name}}/routes/app_routes.dart';
 
 class AppRouter {
-  AppRouter._();
+  const AppRouter._();
 
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -27,7 +27,7 @@ class AppRouter {
       // [CLEANFORGE:home:START]
       GoRoute(
         path: AppRoutes.home,
-        name: AppRoutes.home,
+        name: 'home',
         builder: (context, state) {
 {{#is_getx}}
           HomeBinding().dependencies();

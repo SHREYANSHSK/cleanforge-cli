@@ -54,8 +54,14 @@ class MethodSliceGenerator {
     final packageName = _detectPackageName();
     final edits = <PlannedFileEdit>[];
 
+    // 0. API Endpoints (if api_endpoints.dart exists)
+    final apiEndpointEdit = _planApiEndpointsEdit();
+    if (apiEndpointEdit != null) {
+      edits.add(apiEndpointEdit);
+    }
+
     // 1. Remote DataSource
-    edits.add(_planRemoteDataSourceEdit());
+    edits.add(_planRemoteDataSourceEdit(packageName));
 
     // 2. Domain Repository interface
     edits.add(_planRepositoryInterfaceEdit(packageName));
@@ -125,7 +131,50 @@ class MethodSliceGenerator {
     return File(p.join(projectDir.path, relPath)).readAsStringSync();
   }
 
-  PlannedFileEdit _planRemoteDataSourceEdit() {
+  PlannedFileEdit? _planApiEndpointsEdit() {
+    final relPath = p.join(
+      'lib',
+      'common',
+      'resources',
+      'network_resources',
+      'api_endpoints.dart',
+    );
+    final file = File(p.join(projectDir.path, relPath));
+    if (!file.existsSync()) return null;
+
+    var source = file.readAsStringSync();
+    final memberName = signature.apiEndpointMemberName;
+    if (RegExp(r'\b' + RegExp.escape(memberName) + r'\b').hasMatch(source)) {
+      return null;
+    }
+
+    final feat = signature.featureName;
+    final declaration = signature.apiEndpointDeclaration;
+    final startMarker = '// [CLEANFORGE:$feat:START]';
+    final endMarker = '// [CLEANFORGE:$feat:END]';
+    final endIdx = source.indexOf(endMarker);
+
+    if (source.contains(startMarker) && endIdx != -1) {
+      final lineStart = source.lastIndexOf('\n', endIdx - 1) + 1;
+      source =
+          '${source.substring(0, lineStart)}$declaration\n${source.substring(lineStart)}';
+    } else {
+      final lastBrace = source.lastIndexOf('}');
+      if (lastBrace == -1) return null;
+      final wrappedBlock = '  $startMarker\n$declaration\n  $endMarker\n';
+      source =
+          '${source.substring(0, lastBrace)}$wrappedBlock${source.substring(lastBrace)}';
+    }
+
+    return PlannedFileEdit(
+      relativePath: relPath,
+      content: source,
+      isNewFile: false,
+      summary: 'Add APIEndpoints.$memberName (${signature.endpointPath})',
+    );
+  }
+
+  PlannedFileEdit _planRemoteDataSourceEdit(String packageName) {
     final feat = signature.featureName;
     final pascal = signature.featurePascalName;
     final relPath = _resolveRelativeFile([
@@ -149,6 +198,23 @@ class MethodSliceGenerator {
     ]);
 
     var source = _readRelative(relPath);
+    final apiEndpointsFile = File(
+      p.join(
+        projectDir.path,
+        'lib',
+        'common',
+        'resources',
+        'network_resources',
+        'api_endpoints.dart',
+      ),
+    );
+    final useApiEndpoints = apiEndpointsFile.existsSync();
+    if (useApiEndpoints) {
+      source = _ensureImport(
+        source,
+        "import 'package:$packageName/common/resources/network_resources/api_endpoints.dart';",
+      );
+    }
 
     final interfaceSnippet =
         '  ${signature.dataSourceReturnType} ${signature.methodName}(${signature.namedParamDeclarations});';
@@ -160,7 +226,8 @@ class MethodSliceGenerator {
       codeSnippet: interfaceSnippet,
     );
 
-    final implSnippet = _buildRemoteDataSourceImplMethod();
+    final implSnippet =
+        _buildRemoteDataSourceImplMethod(useApiEndpoints: useApiEndpoints);
     source = AstCodeInjector.injectMethodIntoClass(
       source: source,
       className: '${pascal}RemoteDataSourceImpl',
@@ -177,21 +244,39 @@ class MethodSliceGenerator {
     );
   }
 
-  String _buildRemoteDataSourceImplMethod() {
-    final endpoint = '/${signature.featureName}/${signature.kebabMethodName}';
+  String _buildRemoteDataSourceImplMethod({required bool useApiEndpoints}) {
     final verb = signature.httpVerb;
-    final paramsMap = signature.params
+    final declaredParamNames = signature.params.map((p) => p.name).toSet();
+    final nonPathParams = signature.nonPathParams;
+    final paramsMap = nonPathParams
         .map((param) => "'${param.name}': ${param.name}")
         .join(', ');
 
+    final String endpointExpr;
+    final missingPathVars = <String>[];
+    if (useApiEndpoints) {
+      if (signature.pathVariables.isEmpty) {
+        endpointExpr = 'APIEndpoints.${signature.apiEndpointMemberName}';
+      } else {
+        final args = signature.pathVariables.map((v) {
+          if (declaredParamNames.contains(v)) return v;
+          missingPathVars.add(v);
+          return "''";
+        }).join(', ');
+        endpointExpr = 'APIEndpoints.${signature.apiEndpointMemberName}($args)';
+      }
+    } else {
+      endpointExpr = "'${signature.dartEndpointPath}'";
+    }
+
     final String clientCall;
-    if (signature.params.isEmpty) {
-      clientCall = "_restClient.$verb('$endpoint')";
+    if (nonPathParams.isEmpty) {
+      clientCall = '_restClient.$verb($endpointExpr)';
     } else if (verb == 'get') {
       clientCall =
-          "_restClient.get('$endpoint', queryParameters: {$paramsMap})";
+          '_restClient.get($endpointExpr, queryParameters: {$paramsMap})';
     } else {
-      clientCall = "_restClient.$verb('$endpoint', data: {$paramsMap})";
+      clientCall = '_restClient.$verb($endpointExpr, data: {$paramsMap})';
     }
 
     final String bodyReturn;
@@ -212,11 +297,18 @@ class MethodSliceGenerator {
       return response as ${signature.dataSourceType};''';
     }
 
+    final missingNote = missingPathVars.isEmpty
+        ? ''
+        : ' Pass path variable(s): ${missingPathVars.join(', ')}.';
+    final todoComment = useApiEndpoints
+        ? '// TODO(ai): Verify APIEndpoints.${signature.apiEndpointMemberName}, payload parameters, and DTO parsing.$missingNote'
+        : "// TODO(ai): Verify endpoint '${signature.endpointPath}', payload parameters, and DTO parsing.$missingNote";
+
     return '''
   @override
   ${signature.dataSourceReturnType} ${signature.methodName}(${signature.namedParamDeclarations}) async {
     try {
-      // TODO(ai): Verify endpoint '$endpoint', payload parameters, and DTO parsing.
+      $todoComment
 $bodyReturn
     } on APIException {
       rethrow;

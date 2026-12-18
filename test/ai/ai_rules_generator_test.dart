@@ -166,6 +166,34 @@ void main() {
         expect(content, contains('common/widgets/'));
         expect(content, contains('storage_resources/'));
         expect(content, contains('LocalKeys'));
+        expect(content, contains('APIEndpoints'));
+        expect(content, contains('--endpoint'));
+        expect(content, contains('context.go(AppRoutes.products)'));
+        expect(content, contains("context.go('/products')"));
+        expect(content, contains('CLEANFORGE:<feature>:START/END'));
+        expect(content,
+            contains('Documentation Maintenance & Production Standards'));
+        expect(content, contains('CHANGELOG.md'));
+        expect(content, contains('## [Unreleased]'));
+        expect(content, contains('README.md'));
+        expect(content, contains('docs/adr/'));
+        expect(content, contains('Theme.of(context).textTheme.titleMedium'));
+        expect(content, contains('AppGradients.cyanPurpleGradient'));
+        expect(content, contains('AppGaps.h16'));
+        expect(content, contains('AppSizes.lg'));
+        expect(content, contains('AppIcons.home'));
+        expect(content, contains('AppImages.homeBackground'));
+        expect(content, contains('Validators.validateEmail'));
+        expect(content, contains('Log.error('));
+        expect(content, contains('LocalKeys.userId'));
+        expect(content, contains('LocalKeys.accessToken'));
+        expect(content, contains('AppColors.surfaceDark'));
+        expect(content, contains('AppGradients.blackGradient'));
+        expect(content, contains('Theme.of(context).colorScheme.primary'));
+        expect(content, contains('NoInternetException'));
+        expect(content, contains('e.isUnauthorized'));
+        expect(content, contains('kDebugMode'));
+        expect(content, contains("name: 'home'"));
       }
     });
   });

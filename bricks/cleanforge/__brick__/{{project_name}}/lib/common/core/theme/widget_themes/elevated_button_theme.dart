@@ -11,11 +11,11 @@ class RElevatedButtonTheme {
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.black,
       padding: EdgeInsets.symmetric(
-        vertical: AppSizes.h16,
-        horizontal: AppSizes.h24,
+        vertical: AppSizes.lg,
+        horizontal: AppSizes.xxl,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.r8),
+        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
       ),
       elevation: 2,
       shadowColor: AppColors.primaryLight,
@@ -30,15 +30,15 @@ class RElevatedButtonTheme {
       shadowColor: AppColors.primaryDark,
       foregroundColor: AppColors.white,
       backgroundColor: AppColors.primary,
-      disabledForegroundColor: AppColors.white2,
-      disabledBackgroundColor: AppColors.black3,
+      disabledForegroundColor: AppColors.mutedLight,
+      disabledBackgroundColor: AppColors.overlayDark,
       side: const BorderSide(color: AppColors.primary),
       padding: EdgeInsets.symmetric(
-        vertical: AppSizes.v16,
-        horizontal: AppSizes.h24,
+        vertical: AppSizes.lg,
+        horizontal: AppSizes.xxl,
       ),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.r8)),
+          borderRadius: BorderRadius.circular(AppSizes.radiusSm)),
       surfaceTintColor: AppColors.primary,
     ),
   );

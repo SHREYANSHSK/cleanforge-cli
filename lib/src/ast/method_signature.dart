@@ -35,20 +35,37 @@ class MethodSignature {
     String rawReturnType = 'void',
     String? rawParams,
     String? httpVerb,
+    String? rawEndpoint,
   }) {
+    final trimmedFeature = featureName.trim();
+    final trimmedMethod = methodName.trim();
     final normalizedReturn =
         rawReturnType.trim().isEmpty ? 'void' : rawReturnType.trim();
     final parsedParams = parseParams(rawParams);
     final resolvedVerb = (httpVerb != null && httpVerb.trim().isNotEmpty)
         ? httpVerb.trim().toLowerCase()
-        : inferHttpVerb(methodName);
+        : inferHttpVerb(trimmedMethod);
+
+    final trimmedEndpoint = rawEndpoint?.trim();
+    final hasCustomEndpoint =
+        trimmedEndpoint != null && trimmedEndpoint.isNotEmpty;
+    final defaultEndpoint =
+        '/$trimmedFeature/${_camelToSnake(trimmedMethod).replaceAll('_', '-')}';
+    final normalizedEndpoint = hasCustomEndpoint
+        ? _normalizeEndpointPath(trimmedEndpoint)
+        : defaultEndpoint;
+    final extractedPathVars = extractPathVariables(normalizedEndpoint);
 
     return MethodSignature._(
-      featureName: featureName.trim(),
-      methodName: methodName.trim(),
+      featureName: trimmedFeature,
+      methodName: trimmedMethod,
       rawReturnType: normalizedReturn,
       params: List.unmodifiable(parsedParams),
       httpVerb: resolvedVerb,
+      rawEndpoint: hasCustomEndpoint ? trimmedEndpoint : null,
+      endpointPath: normalizedEndpoint,
+      hasCustomEndpoint: hasCustomEndpoint,
+      pathVariables: List.unmodifiable(extractedPathVars),
     );
   }
 
@@ -58,6 +75,10 @@ class MethodSignature {
     required this.rawReturnType,
     required this.params,
     required this.httpVerb,
+    required this.rawEndpoint,
+    required this.endpointPath,
+    required this.hasCustomEndpoint,
+    required this.pathVariables,
   });
 
   /// Allowed HTTP verbs for `--http`.
@@ -97,6 +118,69 @@ class MethodSignature {
 
   /// Resolved HTTP verb (`get`, `post`, `put`, `patch`, `delete`).
   final String httpVerb;
+
+  /// Raw endpoint string passed via `--endpoint`, or `null` when omitted.
+  final String? rawEndpoint;
+
+  /// Normalized API endpoint path (e.g. `/orders/{id}` or `/orders/get-orders`).
+  final String endpointPath;
+
+  /// Whether an explicit `--endpoint` value was provided.
+  final bool hasCustomEndpoint;
+
+  /// Unique path variable names extracted from [endpointPath] in order
+  /// (supports `{id}`, `:id`, `$id`, and `${id}` syntaxes).
+  final List<String> pathVariables;
+
+  /// Parameters from [params] that are NOT consumed as path variables in
+  /// [endpointPath] (sent as `queryParameters` or `data`).
+  List<ParamSpec> get nonPathParams {
+    if (pathVariables.isEmpty) return params;
+    final pathVarSet = pathVariables.toSet();
+    return params.where((p) => !pathVarSet.contains(p.name)).toList();
+  }
+
+  /// Method/field identifier inside `APIEndpoints`
+  /// (e.g. `getOrderById` -> `getOrderByIdEndPoint`).
+  String get apiEndpointMemberName => '${methodName}EndPoint';
+
+  /// [endpointPath] formatted with Dart string interpolation (`$var`).
+  String get dartEndpointPath {
+    var result = endpointPath;
+    result = result.replaceAllMapped(
+      RegExp(r'\$\{([a-zA-Z_][a-zA-Z0-9_]*)\}'),
+      (m) => '\$${m.group(1)}',
+    );
+    result = result.replaceAllMapped(
+      RegExp(r'\{([a-zA-Z_][a-zA-Z0-9_]*)\}'),
+      (m) => '\$${m.group(1)}',
+    );
+    result = result.replaceAllMapped(
+      RegExp(r'(^|(?<!:)/):([a-zA-Z_][a-zA-Z0-9_]*)'),
+      (m) => '${m.group(1)}\$${m.group(2)}',
+    );
+    return result;
+  }
+
+  /// Dart member declaration to inject into `APIEndpoints`.
+  String get apiEndpointDeclaration {
+    if (pathVariables.isEmpty) {
+      return "  static const String $apiEndpointMemberName = '$dartEndpointPath';";
+    }
+    final paramMap = {for (final p in params) p.name: p.type};
+    final sigParams = pathVariables.map((v) {
+      final type = paramMap[v] ?? 'Object';
+      return '$type $v';
+    }).join(', ');
+    return "  static String $apiEndpointMemberName($sigParams) => '$dartEndpointPath';";
+  }
+
+  /// Whether every path variable in [pathVariables] has a matching parameter
+  /// declared in [params].
+  bool get hasAllPathVariableParams {
+    final names = params.map((p) => p.name).toSet();
+    return pathVariables.every(names.contains);
+  }
 
   /// Whether the return type is `void`.
   bool get isVoid => rawReturnType == 'void';
@@ -322,6 +406,36 @@ class MethodSignature {
       }
       return '${trimmed}Entity';
     }
+  }
+
+  /// Extracts ordered unique path variable names from [endpointPath].
+  ///
+  /// Supports `{var}`, `:var`, `${var}`, and `$var` placeholders.
+  static List<String> extractPathVariables(String endpointPath) {
+    final vars = <String>[];
+    final seen = <String>{};
+    final pattern = RegExp(
+      r'\{([a-zA-Z_][a-zA-Z0-9_]*)\}'
+      r'|\$\{([a-zA-Z_][a-zA-Z0-9_]*)\}'
+      r'|\$([a-zA-Z_][a-zA-Z0-9_]*)'
+      r'|(?:^|(?<!:)/):([a-zA-Z_][a-zA-Z0-9_]*)',
+    );
+    for (final match in pattern.allMatches(endpointPath)) {
+      final name =
+          match.group(1) ?? match.group(2) ?? match.group(3) ?? match.group(4);
+      if (name != null && seen.add(name)) {
+        vars.add(name);
+      }
+    }
+    return vars;
+  }
+
+  static String _normalizeEndpointPath(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    return trimmed.startsWith('/') ? trimmed : '/$trimmed';
   }
 
   static String _camelToSnake(String input) {

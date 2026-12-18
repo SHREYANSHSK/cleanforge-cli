@@ -6,7 +6,7 @@ class RListTileTheme {
 
   /// Theme configuration for ListTile in light mode.
   static const ListTileThemeData lightListTileTheme = ListTileThemeData(
-    tileColor: AppColors.black2,
+    tileColor: AppColors.surfaceDark,
     iconColor: AppColors.white,
     textColor: AppColors.white,
     selectedColor: AppColors.black,
@@ -16,8 +16,8 @@ class RListTileTheme {
   /// Theme configuration for ListTile in dark mode.
   static const ListTileThemeData darkListTileTheme = ListTileThemeData(
     tileColor: AppColors.black,
-    iconColor: AppColors.white2,
-    textColor: AppColors.white2,
+    iconColor: AppColors.mutedLight,
+    textColor: AppColors.mutedLight,
     selectedColor: AppColors.black,
     selectedTileColor: AppColors.primary,
   );

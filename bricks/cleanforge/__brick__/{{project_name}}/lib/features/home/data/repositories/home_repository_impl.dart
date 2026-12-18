@@ -29,10 +29,16 @@ class HomeRepositoryImpl extends HomeRepository {
   }) async {
     try {
       final model = await remoteDataSource.fetchHomeData(request);
-      await localDataSource.setAccessToken(model.id);
+      await localDataSource.setUserId(model.id);
 {{#is_result_error}}
       return Success(model.toEntity());
+    } on NoInternetException catch (e) {
+      Log.warning('No Internet: ${e.message}');
+      return Err(ServerFailure(e.message));
     } on APIException catch (e) {
+      if (e.isUnauthorized) {
+        await localDataSource.clearAll();
+      }
       Log.error('API Exception: ${e.message}');
       return Err(ServerFailure(e.message));
     } on StorageException catch (e) {
@@ -45,7 +51,13 @@ class HomeRepositoryImpl extends HomeRepository {
 {{/is_result_error}}
 {{#is_fpdart}}
       return Right(model.toEntity());
+    } on NoInternetException catch (e) {
+      Log.warning('No Internet: ${e.message}');
+      return Left(ServerFailure(e.message));
     } on APIException catch (e) {
+      if (e.isUnauthorized) {
+        await localDataSource.clearAll();
+      }
       Log.error('API Exception: ${e.message}');
       return Left(ServerFailure(e.message));
     } on StorageException catch (e) {

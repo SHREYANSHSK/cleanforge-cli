@@ -1,32 +1,37 @@
 import 'package:flutter/material.dart';
 
-/// This is an example of commonly use colors class file
+/// Centralized color palette using consistent ARGB hex literals and semantic names.
 class AppColors {
-  AppColors._();
+  const AppColors._();
 
-  static const Color primary = Color.fromRGBO(0, 255, 255, 1); // cyan
-  static const Color primaryDark = Color.fromRGBO(14, 50, 57, 1);
-  static const Color primaryLight = Color.fromRGBO(0, 255, 255, 0.2);
+  // Brand
+  static const Color primary = Color(0xFF00FFFF);
+  static const Color primaryDark = Color(0xFF0E3239);
+  static const Color primaryLight = Color(0x3300FFFF);
   static const Color primaryVariant = Color(0xFF00E5CF);
-  static const Color purple = Color.fromRGBO(139, 92, 246, 1);
-  static const Color purplebg = Color.fromRGBO(139, 92, 246, 0.2);
-  static const Color red = Color.fromRGBO(251, 44, 54, 1);
-  static const Color redbg = Color.fromRGBO(251, 44, 54, 0.2);
-  static const Color yellow = Color.fromRGBO(240, 177, 0, 1);
-  static const Color yellowbg = Color.fromRGBO(240, 177, 0, 0.2);
-  static const Color green = Color.fromRGBO(0, 201, 80, 1);
-  static const Color greenbg = Color.fromRGBO(0, 201, 80, 0.2);
-  static const Color blue = Color.fromRGBO(59, 130, 246, 1);
-  static const Color bluebg = Color.fromRGBO(59, 130, 246, 0.2);
-  static const Color black = Color.fromRGBO(0, 0, 0, 1);
-  static const Color black2 = Color.fromRGBO(17, 17, 17, 1);
-  static const Color black3 = Color.fromRGBO(17, 17, 17, 0.5);
-  static const Color black4 = Color.fromRGBO(51, 51, 51, 1);
-  static const Color black5 = Color.fromRGBO(10, 10, 10, 1);
-  static const Color black6 = Color.fromRGBO(31, 31, 31, 1);
-  static const Color black7 = Color.fromRGBO(12, 12, 12, 1);
-  static const Color white = Color.fromRGBO(255, 255, 255, 1);
-  static const Color white2 = Color.fromRGBO(163, 163, 163, 1);
+
+  // Accents & status
+  static const Color purple = Color(0xFF8B5CF6);
+  static const Color purpleBg = Color(0x338B5CF6);
+  static const Color red = Color(0xFFFB2C36);
+  static const Color redBg = Color(0x33FB2C36);
+  static const Color yellow = Color(0xFFF0B100);
+  static const Color yellowBg = Color(0x33F0B100);
+  static const Color green = Color(0xFF00C950);
+  static const Color greenBg = Color(0x3300C950);
+  static const Color blue = Color(0xFF3B82F6);
+  static const Color blueBg = Color(0x333B82F6);
+
+  // Neutrals & surfaces
+  static const Color black = Color(0xFF000000);
+  static const Color backgroundDark = Color(0xFF0C0C0C);
+  static const Color surfaceDarkest = Color(0xFF0A0A0A);
+  static const Color surfaceDark = Color(0xFF111111);
   static const Color cardBackground = Color(0xFF1A1A1A);
+  static const Color surfaceElevated = Color(0xFF1F1F1F);
+  static const Color borderDark = Color(0xFF333333);
+  static const Color overlayDark = Color(0x80111111);
+  static const Color mutedLight = Color(0xFFA3A3A3);
+  static const Color white = Color(0xFFFFFFFF);
   static const Color transparent = Colors.transparent;
 }
