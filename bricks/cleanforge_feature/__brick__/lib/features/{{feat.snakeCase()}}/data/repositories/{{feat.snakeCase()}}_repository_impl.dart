@@ -14,7 +14,7 @@ import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/entities/{
 import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/entities/{{feat.snakeCase()}}_request_entity.dart';
 import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/repositories/{{feat.snakeCase()}}_repository.dart';
 
-class {{feat.pascalCase()}}RepositoryImpl extends {{feat.pascalCase()}}Repository {
+class {{feat.pascalCase()}}RepositoryImpl implements {{feat.pascalCase()}}Repository {
   final {{feat.pascalCase()}}RemoteDataSource remoteDataSource;
   final {{feat.pascalCase()}}LocalDataSource localDataSource;
 
@@ -29,12 +29,19 @@ class {{feat.pascalCase()}}RepositoryImpl extends {{feat.pascalCase()}}Repositor
   }) async {
     try {
       final model = await remoteDataSource.fetch{{feat.pascalCase()}}Data(request);
-      await localDataSource.cacheData('{{feat.snakeCase()}}_id', model.id);
+      // TODO(ai): Define a constant in LocalKeys before caching feature data.
 {{#is_result_error}}
       return Success(model.toEntity());
+    } on NoInternetException catch (e) {
+      Log.warning('No Internet: ${e.message}');
+      return Err(NetworkFailure(e.message));
     } on APIException catch (e) {
       Log.error('API Exception: ${e.message}');
-      return Err(ServerFailure(e.message));
+      if (e.isUnauthorized) {
+        await localDataSource.clearAll();
+        return Err(UnauthorizedFailure(e.message));
+      }
+      return Err(ServerFailure(e.message, e.statusCode));
     } on StorageException catch (e) {
       Log.error('Storage Exception: ${e.message}');
       return Err(CacheFailure(e.message));
@@ -49,9 +56,16 @@ class {{feat.pascalCase()}}RepositoryImpl extends {{feat.pascalCase()}}Repositor
 {{/is_result_error}}
 {{#is_fpdart}}
       return Right(model.toEntity());
+    } on NoInternetException catch (e) {
+      Log.warning('No Internet: ${e.message}');
+      return Left(NetworkFailure(e.message));
     } on APIException catch (e) {
       Log.error('API Exception: ${e.message}');
-      return Left(ServerFailure(e.message));
+      if (e.isUnauthorized) {
+        await localDataSource.clearAll();
+        return Left(UnauthorizedFailure(e.message));
+      }
+      return Left(ServerFailure(e.message, e.statusCode));
     } on StorageException catch (e) {
       Log.error('Storage Exception: ${e.message}');
       return Left(CacheFailure(e.message));

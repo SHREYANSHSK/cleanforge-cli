@@ -1,6 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
-import 'package:{{package_name}}/common/core/theme/theme_controller.dart';
 import 'package:{{package_name}}/common/resources/network_resources/network_info/network_info.dart';
 {{#is_dio}}
 import 'package:{{package_name}}/common/resources/network_resources/rest_client/clients/dio_client/dio_client.dart';
@@ -29,8 +28,6 @@ final GetIt sl = GetIt.instance;
 
 Future<void> setupServiceLocator() async {
   // Core
-  await ThemeController.loadThemeFromStorage();
-
   sl.registerLazySingleton<NetworkInfo>(
     () => NetworkInfo(connectivity: Connectivity()),
   );

@@ -160,8 +160,28 @@ void main() {
             'fetchItems',
             '--return',
             'List<Item>',
+            '--endpoint',
+            '/catalog/items',
           ]),
           equals(ExitCode.success.code),
+        );
+
+        final apiEndpointsFile = File(
+          p.join(
+            plainAppDir.path,
+            'lib',
+            'common',
+            'resources',
+            'network_resources',
+            'api_endpoints.dart',
+          ),
+        );
+        expect(apiEndpointsFile.existsSync(), isTrue);
+        expect(
+          apiEndpointsFile.readAsStringSync(),
+          contains(
+            "static const String fetchItemsEndPoint = '/catalog/items';",
+          ),
         );
 
         final featureFiles = <String>[

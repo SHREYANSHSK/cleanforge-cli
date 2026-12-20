@@ -9,6 +9,11 @@ All notable changes to the "cleanforge_feature" brick will be documented in this
 - Paired unit test templates under `test/features/<feat>/`.
 - Structured `// TODO(ai):` logic anchors in Entity, Model, Remote/Local DataSource, and Page templates.
 
+### Fixed
+- Rethrew `NoInternetException` and removed `package:dio/dio.dart` dependency from feature remote datasource templates.
+- Synced feature repository template with `implements`, `NoInternetException` -> `NetworkFailure`, `e.isUnauthorized` -> `UnauthorizedFailure`, and removed hardcoded `'{{feat}}_id'` cache key.
+- Removed `showToastNotification` UI side effects and fixed `Log.error` argument order in Cubit, Bloc, and GetX controller templates; added `isClosed` guard in Cubit.
+
 ### Changed
 - Updated `help_message.dart` next steps to include `cleanforge method --endpoint`, `APIEndpoints`/`AppRoutes` guidance, and `// TODO(ai):` anchor guidance.
 

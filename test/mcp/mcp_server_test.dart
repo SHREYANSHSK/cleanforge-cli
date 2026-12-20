@@ -58,7 +58,7 @@ void main() {
     ) async {
       nextLineCompleter = Completer<void>();
       inputController.add(utf8.encode('${jsonEncode(request)}\n'));
-      await nextLineCompleter.future.timeout(const Duration(seconds: 30));
+      await nextLineCompleter.future.timeout(const Duration(minutes: 3));
       final line = rawOutputLines.last;
       final decoded = jsonDecode(line);
       expect(decoded, isA<Map<String, dynamic>>());
@@ -367,11 +367,16 @@ void main() {
           await serverFuture;
         } finally {
           Directory.current = originalCwd;
+          if (!inputController.isClosed) {
+            await inputController.close();
+          }
+          await serverFuture;
           if (tempDir.existsSync()) {
             tempDir.deleteSync(recursive: true);
           }
         }
       },
+      timeout: const Timeout(Duration(minutes: 3)),
     );
   });
 

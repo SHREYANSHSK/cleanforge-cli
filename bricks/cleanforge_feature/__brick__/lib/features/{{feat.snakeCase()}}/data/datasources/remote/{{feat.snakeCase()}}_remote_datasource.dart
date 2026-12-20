@@ -1,6 +1,3 @@
-{{#is_dio}}
-import 'package:dio/dio.dart';
-{{/is_dio}}
 import 'package:{{package_name}}/common/core/utils/errors/exceptions.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 import 'package:{{package_name}}/common/resources/network_resources/api_endpoints.dart';
@@ -34,22 +31,8 @@ class {{feat.pascalCase()}}RemoteDataSourceImpl
       return {{feat.pascalCase()}}Model.fromJson(
         response as Map<String, dynamic>,
       );
-{{#is_dio}}
-    } on DioException catch (dioError, stackTrace) {
-      Log.warning(
-        'DioException while fetching {{feat.snakeCase()}} data',
-        dioError,
-        stackTrace,
-      );
-      final statusCode = dioError.response?.statusCode ?? -1;
-      final message = dioError.response?.data is Map
-          ? dioError.response?.data['message']?.toString() ?? dioError.message
-          : dioError.message ?? 'Unknown error';
-      throw APIException(
-        message: message ?? 'Unknown error',
-        statusCode: statusCode,
-      );
-{{/is_dio}}
+    } on NoInternetException {
+      rethrow;
     } on APIException {
       rethrow;
     } catch (e, stackTrace) {

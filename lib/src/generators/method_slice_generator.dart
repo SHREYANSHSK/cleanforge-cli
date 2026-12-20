@@ -310,6 +310,8 @@ class MethodSliceGenerator {
     try {
       $todoComment
 $bodyReturn
+    } on NoInternetException {
+      rethrow;
     } on APIException {
       rethrow;
     } catch (e, stackTrace) {

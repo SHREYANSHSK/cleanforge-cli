@@ -21,6 +21,17 @@ final class Success<T> extends Result<T> {
     R Function(T data) onSuccess,
   ) =>
       onSuccess(data);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Success<T> && other.data == data);
+
+  @override
+  int get hashCode => data.hashCode;
+
+  @override
+  String toString() => 'Success($data)';
 }
 
 final class Err<T> extends Result<T> {
@@ -34,4 +45,15 @@ final class Err<T> extends Result<T> {
     R Function(T data) onSuccess,
   ) =>
       onFailure(failure);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Err<T> && other.failure == failure);
+
+  @override
+  int get hashCode => failure.hashCode;
+
+  @override
+  String toString() => 'Err($failure)';
 }

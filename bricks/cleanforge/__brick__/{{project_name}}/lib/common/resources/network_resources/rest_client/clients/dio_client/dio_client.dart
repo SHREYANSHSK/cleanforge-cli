@@ -54,6 +54,15 @@ class DioClient extends RestClient {
     );
   }
 
+  APIException _mapDioException(DioException err) {
+    final statusCode = err.response?.statusCode ?? -1;
+    final data = err.response?.data;
+    final message = data is Map && data['message'] != null
+        ? data['message'].toString()
+        : err.response?.statusMessage ?? err.message ?? 'Unknown error';
+    return APIException(message: message, statusCode: statusCode);
+  }
+
   Future<void> _ensureConnected() async {
     if (!await networkInfo.isConnected()) {
       throw const NoInternetException();
@@ -77,7 +86,7 @@ class DioClient extends RestClient {
       return response.data;
     } on DioException catch (e) {
       logError(e);
-      rethrow;
+      throw _mapDioException(e);
     }
   }
 
@@ -104,7 +113,7 @@ class DioClient extends RestClient {
       return response.data;
     } on DioException catch (e) {
       logError(e);
-      rethrow;
+      throw _mapDioException(e);
     }
   }
 
@@ -131,7 +140,7 @@ class DioClient extends RestClient {
       return response.data;
     } on DioException catch (e) {
       logError(e);
-      rethrow;
+      throw _mapDioException(e);
     }
   }
 
@@ -154,7 +163,7 @@ class DioClient extends RestClient {
       return response.data;
     } on DioException catch (e) {
       logError(e);
-      rethrow;
+      throw _mapDioException(e);
     }
   }
 
@@ -177,7 +186,7 @@ class DioClient extends RestClient {
       return response.data;
     } on DioException catch (e) {
       logError(e);
-      rethrow;
+      throw _mapDioException(e);
     }
   }
 
@@ -207,7 +216,7 @@ class DioClient extends RestClient {
       return response.data;
     } on DioException catch (e) {
       logError(e);
-      rethrow;
+      throw _mapDioException(e);
     }
   }
 }

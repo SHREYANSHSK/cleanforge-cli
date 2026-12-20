@@ -136,6 +136,25 @@ class AppPages {
       expect(stripped, contains("GetPage(name: '/orders_history'),"));
     });
 
+    test('stripFeatureBlocks preserves the closing brace after removing home',
+        () {
+      const source = '''
+Future<void> setupServiceLocator() async {
+  // [CLEANFORGE:home:START]
+  sl.registerFactory<HomeCubit>(() => HomeCubit());
+  // [CLEANFORGE:home:END]
+
+
+}
+''';
+
+      final stripped = ScopedWiring.stripFeatureBlocks(source, 'home');
+
+      expect(stripped, contains('Future<void> setupServiceLocator() async {'));
+      expect(stripped, endsWith('}\n'));
+      expect(stripped, isNot(contains(r'$2')));
+    });
+
     test('stripFeatureFromDirectory strips blocks across nested Dart files',
         () async {
       final tempDir =

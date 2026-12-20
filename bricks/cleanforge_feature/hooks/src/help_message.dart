@@ -33,6 +33,7 @@ ${wiringDetails.map((detail) => '  • $detail').join('\n')}
   • Review the generated files, tests, APIEndpoints, and AppRoutes wiring.
   • Add a method: cleanforge method $featureName getItems --endpoint "/$featureName/{id}" --params "String id"
   • Reuse AppRoutes constants for navigation and APIEndpoints helpers for network calls.
+  • Define cache keys in LocalKeys and trigger toasts from UI listeners (not Cubit/Bloc/Controller).
   • Add another feature: cleanforge feature another_feature
   • Remove this feature: cleanforge remove $featureName
     (add --force to skip the confirmation prompt)

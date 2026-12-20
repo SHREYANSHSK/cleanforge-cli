@@ -1,10 +1,13 @@
 {{#is_dart3_serialization}}
 import 'package:{{package_name}}/features/home/domain/entities/home_entity.dart';
 
-class HomeModel extends HomeEntity {
-  HomeModel({
-    required super.id,
-    required super.name,
+class HomeModel {
+  final String id;
+  final String name;
+
+  const HomeModel({
+    required this.id,
+    required this.name,
   });
 
   factory HomeModel.fromJson(Map<String, dynamic> json) {
@@ -60,10 +63,13 @@ import 'package:{{package_name}}/features/home/domain/entities/home_entity.dart'
 part 'home_model.g.dart';
 
 @JsonSerializable()
-class HomeModel extends HomeEntity {
-  HomeModel({
-    required super.id,
-    required super.name,
+class HomeModel {
+  final String id;
+  final String name;
+
+  const HomeModel({
+    required this.id,
+    required this.name,
   });
 
   factory HomeModel.fromJson(Map<String, dynamic> json) =>

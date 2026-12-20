@@ -1,7 +1,5 @@
 import 'package:get/get.dart';
-import 'package:toastification/toastification.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
-import 'package:{{package_name}}/common/widgets/toast_message.dart';
 import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/entities/{{feat.snakeCase()}}_request_entity.dart';
 {{#has_domain_usecases}}
 import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/usecases/{{feat.snakeCase()}}_usecase.dart';
@@ -53,12 +51,7 @@ class {{feat.pascalCase()}}Controller extends GetxController {
 {{/has_domain_usecases}}
       result.fold(
         (failure) {
-          Log.error(failure, ['Error while fetching {{feat.pascalCase()}} Data']);
-          showToastNotification(
-            title: 'Could not fetch details',
-            body: 'Please try again later',
-            messageType: ToastificationType.error,
-          );
+          Log.error('Error while fetching {{feat.snakeCase()}} data', failure);
           state.isLoading.value = false;
         },
         (data) {
@@ -71,11 +64,6 @@ class {{feat.pascalCase()}}Controller extends GetxController {
         'Unexpected error fetching {{feat.snakeCase()}} data',
         e,
         stackTrace,
-      );
-      showToastNotification(
-        title: 'Failed Fetching {{feat.pascalCase()}}',
-        body: 'An unexpected error occurred. Please try again.',
-        messageType: ToastificationType.error,
       );
       state.isLoading.value = false;
     }

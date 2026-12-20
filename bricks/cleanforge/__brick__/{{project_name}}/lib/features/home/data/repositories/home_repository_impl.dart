@@ -14,7 +14,7 @@ import 'package:{{package_name}}/features/home/domain/entities/home_entity.dart'
 import 'package:{{package_name}}/features/home/domain/entities/home_request_entity.dart';
 import 'package:{{package_name}}/features/home/domain/repositories/home_repository.dart';
 
-class HomeRepositoryImpl extends HomeRepository {
+class HomeRepositoryImpl implements HomeRepository {
   final HomeRemoteDataSource remoteDataSource;
   final HomeLocalDataSource localDataSource;
 
@@ -34,13 +34,14 @@ class HomeRepositoryImpl extends HomeRepository {
       return Success(model.toEntity());
     } on NoInternetException catch (e) {
       Log.warning('No Internet: ${e.message}');
-      return Err(ServerFailure(e.message));
+      return Err(NetworkFailure(e.message));
     } on APIException catch (e) {
+      Log.error('API Exception: ${e.message}');
       if (e.isUnauthorized) {
         await localDataSource.clearAll();
+        return Err(UnauthorizedFailure(e.message));
       }
-      Log.error('API Exception: ${e.message}');
-      return Err(ServerFailure(e.message));
+      return Err(ServerFailure(e.message, e.statusCode));
     } on StorageException catch (e) {
       Log.error('Storage Exception: ${e.message}');
       return Err(CacheFailure(e.message));
@@ -53,13 +54,14 @@ class HomeRepositoryImpl extends HomeRepository {
       return Right(model.toEntity());
     } on NoInternetException catch (e) {
       Log.warning('No Internet: ${e.message}');
-      return Left(ServerFailure(e.message));
+      return Left(NetworkFailure(e.message));
     } on APIException catch (e) {
+      Log.error('API Exception: ${e.message}');
       if (e.isUnauthorized) {
         await localDataSource.clearAll();
+        return Left(UnauthorizedFailure(e.message));
       }
-      Log.error('API Exception: ${e.message}');
-      return Left(ServerFailure(e.message));
+      return Left(ServerFailure(e.message, e.statusCode));
     } on StorageException catch (e) {
       Log.error('Storage Exception: ${e.message}');
       return Left(CacheFailure(e.message));

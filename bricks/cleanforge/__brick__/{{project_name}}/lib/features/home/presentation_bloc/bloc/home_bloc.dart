@@ -1,7 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:toastification/toastification.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
-import 'package:{{package_name}}/common/widgets/toast_message.dart';
 import 'package:{{package_name}}/features/home/domain/entities/home_request_entity.dart';
 {{#has_domain_usecases}}
 import 'package:{{package_name}}/features/home/domain/usecases/home_usecase.dart';
@@ -48,23 +46,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 {{/has_domain_usecases}}
       result.fold(
         (failure) {
-          Log.error(failure, ['Error while fetching Home Data']);
-          showToastNotification(
-            title: 'Could not fetch details',
-            body: 'Please try again later',
-            messageType: ToastificationType.error,
-          );
+          Log.error('Error while fetching home data', failure);
           emit(HomeError(failure.message));
         },
         (data) => emit(HomeLoaded(data)),
       );
     } catch (e, stackTrace) {
       Log.error('Unexpected error fetching home data', e, stackTrace);
-      showToastNotification(
-        title: 'Failed Fetching HomeData',
-        body: 'An unexpected error occurred. Please try again.',
-        messageType: ToastificationType.error,
-      );
       emit(HomeError(e.toString()));
     }
   }

@@ -1,36 +1,36 @@
-# name: CI
+name: CI
 
-# on:
-#   push:
-#     branches: [main]
-#   pull_request:
-#     branches: [main]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
-# jobs:
-#   verify:
-#     name: Format, Analyze, Test & Verify Stacks
-#     runs-on: ubuntu-latest
+jobs:
+  verify:
+    name: Format, Analyze, Test & Verify Stacks
+    runs-on: ubuntu-latest
 
-#     steps:
-#       - name: Checkout repository
-#         uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-#       - name: Set up Dart SDK
-#         uses: dart-lang/setup-dart@v1
-#         with:
-#           sdk: stable
+      - name: Set up Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
 
-#       - name: Install dependencies
-#         run: dart pub get
+      - name: Install dependencies
+        run: dart pub get
 
-#       - name: Verify formatting
-#         run: dart format --output=none --set-exit-if-changed bin lib test tool
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed bin lib test tool
 
-#       - name: Run static analysis
-#         run: dart analyze --fatal-infos
+      - name: Run static analysis
+        run: dart analyze --fatal-infos
 
-#       - name: Run unit and integration tests
-#         run: dart test --timeout 20m
+      - name: Run unit and integration tests
+        run: dart test --timeout 30m
 
-#       - name: Verify architecture stack matrix
-#         run: dart run tool/verify_stacks.dart
+      - name: Verify architecture stack matrix
+        run: dart run tool/verify_stacks.dart

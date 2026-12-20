@@ -1,7 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:toastification/toastification.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
-import 'package:{{package_name}}/common/widgets/toast_message.dart';
 import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/entities/{{feat.snakeCase()}}_request_entity.dart';
 {{#has_domain_usecases}}
 import 'package:{{package_name}}/features/{{feat.snakeCase()}}/domain/usecases/{{feat.snakeCase()}}_usecase.dart';
@@ -53,12 +51,7 @@ class {{feat.pascalCase()}}Bloc
 {{/has_domain_usecases}}
       result.fold(
         (failure) {
-          Log.error(failure, ['Error while fetching {{feat.pascalCase()}} Data']);
-          showToastNotification(
-            title: 'Could not fetch details',
-            body: 'Please try again later',
-            messageType: ToastificationType.error,
-          );
+          Log.error('Error while fetching {{feat.snakeCase()}} data', failure);
           emit({{feat.pascalCase()}}Error(failure.message));
         },
         (data) => emit({{feat.pascalCase()}}Loaded(data)),
@@ -68,11 +61,6 @@ class {{feat.pascalCase()}}Bloc
         'Unexpected error fetching {{feat.snakeCase()}} data',
         e,
         stackTrace,
-      );
-      showToastNotification(
-        title: 'Failed Fetching {{feat.pascalCase()}}',
-        body: 'An unexpected error occurred. Please try again.',
-        messageType: ToastificationType.error,
       );
       emit({{feat.pascalCase()}}Error(e.toString()));
     }

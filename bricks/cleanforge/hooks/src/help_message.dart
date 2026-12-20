@@ -39,7 +39,8 @@ $changeDirectory  • Add a feature: cleanforge feature my_feature
   • Remove a feature: cleanforge remove my_feature
   • Review the starter feature in lib/features/home.
   • Reuse AppRoutes, APIEndpoints, AppColors, AppSizes, AppGaps, and Theme.of(context).textTheme.
-  • Offline HTTP calls throw NoInternetException; Log output is guarded by kDebugMode.
+  • Offline HTTP calls throw NoInternetException (mapped to NetworkFailure); Log is guarded by kDebugMode.
+  • Keep Cubit/Bloc/Controllers UI-free (emit states; trigger toasts from listeners).
 
 📚 Help and examples:
   • CLI documentation: https://github.com/SHREYANSHSK/cleanforge-cli

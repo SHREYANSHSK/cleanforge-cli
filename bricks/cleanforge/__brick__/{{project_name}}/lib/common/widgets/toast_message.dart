@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 {{/is_getx}}
 import 'package:toastification/toastification.dart';
-import 'package:{{package_name}}/common/resources/app_resources/app_colors.dart';
-import 'package:{{package_name}}/common/resources/app_resources/app_text_styles.dart';
 {{^is_getx}}
 import 'package:{{package_name}}/routes/app_router.dart';
 {{/is_getx}}
@@ -28,17 +26,19 @@ ToastificationItem showToastNotification({
 {{/is_auto_route}}
 {{/is_getx}}
 
+  final theme = targetContext != null ? Theme.of(targetContext) : null;
+
   return toastification.show(
     context: targetContext,
-    title: Text(title, style: AppTextStyles.titleMedium),
-    description: Text(body, style: AppTextStyles.bodyMedium),
+    title: Text(title, style: theme?.textTheme.titleMedium),
+    description: Text(body, style: theme?.textTheme.bodyMedium),
     autoCloseDuration: const Duration(seconds: 5),
     closeButtonShowType: CloseButtonShowType.onHover,
     dragToClose: true,
     style: ToastificationStyle.fillColored,
     pauseOnHover: true,
     showProgressBar: true,
-    backgroundColor: AppColors.white,
+    backgroundColor: theme?.colorScheme.surface,
     type: messageType ?? ToastificationType.info,
     alignment: Alignment.topRight,
   );

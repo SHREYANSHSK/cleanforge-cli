@@ -142,9 +142,9 @@ class ScopedWiring {
 
     // Clean up blank lines directly preceding a closing brace or bracket left
     // behind by block removal.
-    updated = updated.replaceAll(
+    updated = updated.replaceAllMapped(
       RegExp(r'(\r?\n){2,}([ \t]*(?:\}|\]))'),
-      '$lineEnding\$2',
+      (match) => '$lineEnding${match.group(2)}',
     );
 
     return updated;

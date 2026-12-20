@@ -21,6 +21,7 @@ This brick generates one Clean Architecture feature module and reversibly wires 
 - Makes imports and registrations idempotent: rerunning the brick replaces matching scoped blocks instead of duplicating them.
 - Supports exact rollback through `cleanforge remove <feature_name>`.
 - Supports Day-2 evolution via `cleanforge method <feature> <method> --endpoint "/path/{id}" --params "String id"`.
+- Generates UI-free state layers, datasources decoupled from Dio, and repositories mapping `NoInternetException` -> `NetworkFailure` and `isUnauthorized` -> `UnauthorizedFailure`.
 - Embeds structured `// TODO(ai):` implementation anchors in Entities, Models, DataSources, and Pages.
 
 ## Variables

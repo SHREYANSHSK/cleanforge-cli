@@ -5,6 +5,9 @@ All notable changes to the CleanForge CLI project are documented in this file.
 ## [Unreleased]
 
 ### Added
+- Value equality (`==`, `hashCode`, `toString`) on `Failure`, `Success`, `Err`, and `HomeEntity` (`const` constructor + `copyWith`).
+- `NetworkFailure` and `UnauthorizedFailure` domain failure classes (plus optional `statusCode` on `Failure`).
+- `if (isClosed) return;` guard after `await` in `HomeCubit` and feature `Cubit` templates.
 - `--endpoint` (`-e`) flag on `cleanforge method` supporting static paths and path variables (e.g., `/items/{id}`), automatically wiring declarations into `APIEndpoints` inside scoped `// [CLEANFORGE:<feature>:START/END]` blocks and passing path/query/body arguments in the remote datasource.
 - `endpoint` parameter support on the MCP `add_method` tool.
 - `NoInternetException` in `lib/common/core/utils/errors/exceptions.dart` for offline network failures without UI coupling.
@@ -20,6 +23,14 @@ All notable changes to the CleanForge CLI project are documented in this file.
 - Updated `README.md` and brick help messages (`bricks/cleanforge/hooks/src/help_message.dart`, `bricks/cleanforge_feature/hooks/src/help_message.dart`) for `--endpoint`, `APIEndpoints`, `AppRoutes`, and updated design tokens.
 
 ### Fixed
+- Fixed `NoInternetException` being swallowed by `HomeRemoteDataSourceImpl`, feature remote datasources, and `MethodSliceGenerator`; removed leaky `package:dio/dio.dart` imports by normalizing `DioException` inside `DioClient`.
+- Fixed `AppBinding.dependencies()` to be synchronous (`void`) and moved `ThemeController.loadThemeFromStorage()` into `main.dart` so persisted theme mode loads across all state stacks (including Riverpod).
+- Fixed `FocusNode` leak in `Helpers.dismissKeyboard()`, changed `Helpers.copyToClipboard()` to return `Future<void>`, and improved `Helpers.getTimeDifference()` for future/sub-second dates.
+- Fixed `Validators.validatePassword()` missing uppercase check, fixed `validateGithub()` regex, allowed Unicode/hyphens/apostrophes in `validateName()`, and precompiled `RegExp` fields.
+- Fixed `AppNavigatorObserver` to track `Route<dynamic>` instances accurately, expose an unmodifiable `navigationPath`, and log transitions via `Log.debug`.
+- Removed `showToastNotification(...)` UI side effects and fixed `Log.error` argument order in `HomeCubit`, `HomeBloc`, `HomeController`, and `cleanforge_feature` presentation templates.
+- Made `showToastNotification()` theme-aware using active `ThemeData` `colorScheme` and `textTheme` instead of hardcoded `AppColors.white`.
+- Updated `HomeModel` (`dart3` and `json_serializable`) to use composition instead of `extends HomeEntity`, switched `HomeRepositoryImpl` and feature repositories to `implements`, removed hardcoded `'{{feat}}_id'` cache key from feature repositories, and renamed `UseCase` generic parameter `Type` to `T`.
 - Fixed `AppTheme.darkTheme` using `RAppBarTheme.lightAppBarTheme` instead of `RAppBarTheme.darkAppBarTheme`.
 - Fixed `AppGradients.blackGradient` having only 1 color stop (violating Flutter's `LinearGradient` assertion).
 - Fixed circular import between `DioInterceptor` and `DioClient`.

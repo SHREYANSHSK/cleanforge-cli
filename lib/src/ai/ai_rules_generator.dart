@@ -147,7 +147,7 @@ ${_renderCoreBody(config)}''';
         ? ''
         : '''
         use_cases/
-          use_cases.dart              # Base UseCase<Type, Params> contract
+          use_cases.dart              # Base UseCaseWithParams<T, Params> / UseCaseWithoutParams<T> contract
 ''';
 
     return '''
@@ -186,7 +186,7 @@ lib/
       utils/
         errors/
           exceptions.dart             # Typed data-layer Exceptions (APIException, NoInternetException, StorageException)
-          failures.dart               # Domain-layer Failure classes
+          failures.dart               # Domain-layer Failures with ==/hashCode (Server, Network, Unauthorized, Cache)
 $resultTree        helpers/
           helpers.dart                # Shared pure utility & formatting helpers
         logger/
@@ -264,6 +264,8 @@ $useCaseNote
   - `// [CLEANFORGE:<feature>:END]`
 - **ALWAYS** use `cleanforge remove <feature_name>` to delete a feature (including the starter `home` feature). Never delete the directory and leave route, DI, or endpoint registrations behind.
 - Before changing architecture-wide configuration, edit `cleanforge.yaml` deliberately and run `cleanforge sync-rules --force`.
+- Use flutter secure storage for sensitive tokens and credentials; never store them in shared preferences or local storage.
+- Use `lib/common/widgets/toast_message.dart` for user-facing error/warning/success messages instead of displaying them directly in the UI.
 - Keep generated and handwritten code separate where the project already marks generation boundaries.
 
 ## 4. Strict Clean Architecture & UI Resource Guardrails
@@ -299,10 +301,11 @@ $routerExamples
      - WRONG: `validator: (v) => v == null || !v.contains('@') ? 'Invalid email' : null`
      - RIGHT: `validator: Validators.validateEmail` (or `validator: (v) => Validators.requiredField(v, fieldName: 'Order ID')`)
      - WRONG: `print('Error loading orders: \$e')`, `debugPrint(e.toString())`
-     - RIGHT: `Log.error('Error loading orders', e, stackTrace)`
+     - RIGHT: `Log.error('Error loading orders', e, stackTrace)` (never pass a `List` as the error argument, e.g. `Log.error(failure, ['...'])`)
    - Place and reuse all form validators in `lib/common/core/utils/validators/app_validators.dart` (`Validators`: `requiredField`, `validateEmail`, `validateName`, `validatePassword`, `validateLoginPassword`, etc.).
    - Define custom exceptions in `lib/common/core/utils/errors/exceptions.dart` (`APIException`, `NoInternetException`, `StorageException`) and domain failures in `lib/common/core/utils/errors/failures.dart`. Keep exception constructors pure (no async I/O or storage-clearing side effects); check `e.isUnauthorized` and handle `NoInternetException` inside repositories.
-   - Place shared helpers, `kDebugMode`-guarded logging (`Log` with `DevelopmentFilter`), and typedefs in `lib/common/core/utils/helpers/helpers.dart`, `lib/common/core/utils/logger/app_logger.dart`, and `lib/common/core/utils/type_def/type_def.dart`.
+   - Place shared helpers (`Helpers.dismissKeyboard()` via `FocusManager.instance.primaryFocus?.unfocus()`, `Future<void> Helpers.copyToClipboard()`), `kDebugMode`-guarded logging (`Log` with `DevelopmentFilter`), and typedefs in `lib/common/core/utils/helpers/helpers.dart`, `lib/common/core/utils/logger/app_logger.dart`, and `lib/common/core/utils/type_def/type_def.dart`.
+   - Use `AppNavigatorObserver`'s unmodifiable `navigationPath` (tracked by `Route<dynamic>` instance identity).
 6. **Strict Two-Tier Widget Decomposition (`presentation/widgets/` vs `lib/common/widgets/`):**
    - Keep `lib/features/<feature>/presentation/pages/<feature>_page.dart` thin and declarative—only page scaffolding, state listener/builder wiring, and high-level layout composition.
    - WRONG: Building a 150-line order card or custom toast/button inline inside `orders_page.dart`, or importing `features/orders/presentation/widgets/order_button.dart` inside `features/profile/`.
@@ -322,8 +325,12 @@ $routerExamples
    - When modifying or updating an existing endpoint, update **only** the entry inside that feature's `// [CLEANFORGE:<feature>:START/END]` block in `lib/common/resources/network_resources/api_endpoints.dart` while preserving the scoped markers for clean removal.
 9. **Clean Architecture Dependency Rule & Flutter Lifecycle:**
    - Enforce strict layer direction: `presentation` -> `domain` <- `data`. The `domain` layer must **NEVER** import `package:flutter/material.dart`, `data` models, or HTTP/storage packages.
-   - DataSources return Models and throw typed `Exceptions`; Repositories catch `Exceptions`, map Models to Entities via `.toEntity()`, and return typed `Failure`s.
-   - Properly dispose `TextEditingController`, `ScrollController`, `FocusNode`, and stream subscriptions; guard `BuildContext` usage across `async` gaps with `mounted` checks; use `const` constructors wherever possible.
+   - DataSources depend only on `RestClient` (never `package:dio/dio.dart`), rethrow `NoInternetException` and `APIException`, and return DTO Models using composition (`toEntity()`, never `extends Entity`).
+   - Repositories `implements` domain repository interfaces (never `extends`), map `NoInternetException` -> `NetworkFailure`, `e.isUnauthorized` -> `UnauthorizedFailure`, `APIException` -> `ServerFailure(message, statusCode)`, and `StorageException` -> `CacheFailure`.
+   - Entities, `Failure`s, and `Result` (`Success`/`Err`) must be immutable with `const` constructors and value equality (`==` / `hashCode`).
+   - Keep state classes (`Cubit`, `Bloc`, `GetxController`, `Notifier`) free of UI side effects like `showToastNotification(...)`; emit error states and trigger toasts from listeners (`BlocListener` / `ref.listen`). Always guard `Cubit.emit(...)` with `if (isClosed) return;` after `await`.
+   - In `app_binding.dart` (GetX), keep `void dependencies()` synchronous; load persisted theme mode via `ThemeController.loadThemeFromStorage()` in `main.dart`.
+   - Properly dispose `TextEditingController`, `ScrollController`, `FocusNode`, and stream subscriptions (never allocate a new `FocusNode()` just to dismiss the keyboard); guard `BuildContext` usage across `async` gaps with `mounted` checks; use `const` constructors wherever possible.
 10. **Documentation Maintenance & Production Standards:**
    - **Update docs in the same change:** Whenever you add, modify, or remove a feature, route, `APIEndpoints` entry, model field, config option, environment variable, or dependency, update the relevant project docs (`README.md`, `CHANGELOG.md`, `docs/`, and Dart doc comments) before finishing.
    - **Single source of truth:** Keep code, `cleanforge.yaml`, and docs strictly in sync. Verify every documented command, file path, route constant, and endpoint example exists in the repository; never copy stale examples or speculate about unimplemented behavior.

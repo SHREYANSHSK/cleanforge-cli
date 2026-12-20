@@ -17,7 +17,7 @@ This brick scaffolds a Clean Architecture Flutter project and writes the configu
 - Selects Dio or HTTP and one serialization strategy.
 - Selects no storage, Shared Preferences, or Hive CE.
 - Uses Material 3 light/dark `ColorScheme`s, semantic hex `AppColors`, 4pt–8pt `AppSizes`/`AppGaps`, and `AppTextStyles` (no `flutter_screenutil`).
-- Uses UI-free `DioClient`/`HttpClient` throwing `NoInternetException` when offline and `kDebugMode`-guarded `Log`.
+- Uses UI-free `DioClient`/`HttpClient` (normalizing `DioException` and throwing `NoInternetException`), UI-free state controllers, immutable entities/failures/results with value equality, precompiled `Validators`, and `kDebugMode`-guarded `Log`.
 - Stores access tokens with `flutter_secure_storage`, independently of the selected local-storage backend.
 - Selects Result or `fpdart` error handling.
 - Supports lean domain generation by omitting UseCase classes.

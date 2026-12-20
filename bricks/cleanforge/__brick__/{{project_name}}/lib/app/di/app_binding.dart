@@ -12,7 +12,7 @@ import 'package:{{package_name}}/common/resources/network_resources/rest_client/
 
 class AppBinding extends Bindings {
   @override
-  Future<void> dependencies() async {
+  void dependencies() {
     Get.lazyPut<NetworkInfo>(
       () => NetworkInfo(connectivity: Connectivity()),
       fenix: true,

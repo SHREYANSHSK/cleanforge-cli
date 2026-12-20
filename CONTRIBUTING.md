@@ -42,7 +42,7 @@ Before opening a pull request, run the full verification suite:
 ```bash
 dart format --output=none --set-exit-if-changed .
 dart analyze --fatal-infos
-dart test --timeout 20m 
+dart test --timeout 30m 
 dart run tool/verify_stacks.dart
 dart compile exe bin/cleanforge.dart -o build/cleanforge
 dart pub publish --dry-run

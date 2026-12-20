@@ -19,6 +19,14 @@ All notable changes to the "cleanforge" brick will be documented in this file.
 - Updated `help_message.dart` next steps to include `cleanforge method --endpoint`, `APIEndpoints`/`AppRoutes` guidance, and `cleanforge sync-rules`.
 
 ### Fixed
+- Fixed `NoInternetException` rethrow and removed `package:dio/dio.dart` leak in `HomeRemoteDataSourceImpl` (normalized inside `DioClient`).
+- Fixed `AppBinding.dependencies()` to synchronous `void` and moved `ThemeController.loadThemeFromStorage()` to `main.dart` for all state stacks.
+- Fixed `Helpers.dismissKeyboard()` `FocusNode` leak, `copyToClipboard()` return type/casing, and `getTimeDifference()` edge cases.
+- Fixed `Validators` (precompiled `RegExp`s, uppercase password check, GitHub regex, Unicode names).
+- Fixed `AppNavigatorObserver` route tracking by `Route<dynamic>` instance and switched logs to `Log.debug`.
+- Removed `showToastNotification` calls and fixed `Log.error` arg order in `HomeCubit`, `HomeBloc`, and `HomeController`; added `isClosed` guard in `HomeCubit`.
+- Made `showToastNotification()` theme-aware for dark mode.
+- Added value equality to `Failure`, `Success`, `Err`, and `HomeEntity`; added `NetworkFailure`/`UnauthorizedFailure`; switched `HomeModel` to composition, `HomeRepositoryImpl` to `implements`, and `UseCase` generic `Type` -> `T`.
 - Fixed `AppTheme.darkTheme` using `RAppBarTheme.lightAppBarTheme` instead of `RAppBarTheme.darkAppBarTheme`.
 - Fixed `AppGradients.blackGradient` having only 1 color stop.
 - Fixed circular import between `DioInterceptor` and `DioClient`.

@@ -6,19 +6,19 @@ class RListTileTheme {
 
   /// Theme configuration for ListTile in light mode.
   static const ListTileThemeData lightListTileTheme = ListTileThemeData(
-    tileColor: AppColors.surfaceDark,
-    iconColor: AppColors.white,
-    textColor: AppColors.white,
-    selectedColor: AppColors.black,
-    selectedTileColor: AppColors.primary,
+    tileColor: AppColors.white,
+    iconColor: AppColors.black,
+    textColor: AppColors.black,
+    selectedColor: AppColors.primaryDark,
+    selectedTileColor: AppColors.primaryLight,
   );
 
   /// Theme configuration for ListTile in dark mode.
   static const ListTileThemeData darkListTileTheme = ListTileThemeData(
-    tileColor: AppColors.black,
-    iconColor: AppColors.mutedLight,
-    textColor: AppColors.mutedLight,
-    selectedColor: AppColors.black,
-    selectedTileColor: AppColors.primary,
+    tileColor: AppColors.cardBackground,
+    iconColor: AppColors.white,
+    textColor: AppColors.white,
+    selectedColor: AppColors.primary,
+    selectedTileColor: AppColors.primaryDark,
   );
 }

@@ -1,68 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:{{package_name}}/common/core/utils/logger/app_logger.dart';
 
+/// Tracks active navigation routes by instance identity and logs transitions in debug builds.
 class AppNavigatorObserver extends NavigatorObserver {
-  final List<String> navigationPath = [];
+  final List<Route<dynamic>> _routeStack = <Route<dynamic>>[];
+
+  /// Unmodifiable snapshot of named routes currently on the navigation stack.
+  List<String> get navigationPath => List<String>.unmodifiable(
+        _routeStack
+            .map((route) => route.settings.name)
+            .whereType<String>(),
+      );
 
   @override
-  void didPush(Route route, Route? previousRoute) {
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
-    if (route.settings.name != null) {
-      navigationPath.add(route.settings.name!);
-    }
-
-    Log.info('Pushed Route: ${route.settings.name}'
-        '\nPrevious Route: ${previousRoute?.settings.name ?? "NA"}'
-        '\nNavigation Path: ${navigationPath.join(' -> ')}');
+    _routeStack.add(route);
+    Log.debug(
+      'Pushed Route: ${route.settings.name}\n'
+      'Previous Route: ${previousRoute?.settings.name ?? "NA"}\n'
+      'Navigation Path: ${navigationPath.join(' -> ')}',
+    );
   }
 
   @override
-  void didPop(Route route, Route? previousRoute) {
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
-    if (route.settings.name != null && navigationPath.isNotEmpty) {
-      navigationPath.removeLast();
-    }
-    Log.info('Popped Route: ${route.settings.name}'
-        '\nCurrent Route: ${previousRoute?.settings.name ?? "NA"}'
-        '\nNavigation Path: ${navigationPath.join(' -> ')}');
+    _routeStack.remove(route);
+    Log.debug(
+      'Popped Route: ${route.settings.name}\n'
+      'Current Route: ${previousRoute?.settings.name ?? "NA"}\n'
+      'Navigation Path: ${navigationPath.join(' -> ')}',
+    );
   }
 
   @override
-  void didReplace({Route? newRoute, Route? oldRoute}) {
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
-    if (oldRoute?.settings.name != null && navigationPath.isNotEmpty) {
-      navigationPath.remove(oldRoute!.settings.name);
+    final oldIndex = oldRoute != null ? _routeStack.indexOf(oldRoute) : -1;
+    if (oldIndex != -1) {
+      if (newRoute != null) {
+        _routeStack[oldIndex] = newRoute;
+      } else {
+        _routeStack.removeAt(oldIndex);
+      }
+    } else if (newRoute != null) {
+      _routeStack.add(newRoute);
     }
-    if (newRoute?.settings.name != null) {
-      navigationPath.add(newRoute!.settings.name!);
-    }
-
-    Log.info(
-        'Replaced Route: ${oldRoute?.settings.name} with ${newRoute?.settings.name}'
-        '\nNavigation Path: ${navigationPath.join(' -> ')}');
+    Log.debug(
+      'Replaced Route: ${oldRoute?.settings.name} with ${newRoute?.settings.name}\n'
+      'Navigation Path: ${navigationPath.join(' -> ')}',
+    );
   }
 
   @override
-  void didRemove(Route route, Route? previousRoute) {
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didRemove(route, previousRoute);
-    if (route.settings.name != null &&
-        navigationPath.contains(route.settings.name)) {
-      navigationPath.remove(route.settings.name);
-    }
-    Log.info('Removed Route: ${route.settings.name}'
-        '\nPrevious Route: ${previousRoute?.settings.name ?? "NA"}'
-        '\nNavigation Path: ${navigationPath.join(' -> ')}');
+    _routeStack.remove(route);
+    Log.debug(
+      'Removed Route: ${route.settings.name}\n'
+      'Previous Route: ${previousRoute?.settings.name ?? "NA"}\n'
+      'Navigation Path: ${navigationPath.join(' -> ')}',
+    );
   }
 
   @override
-  void didStartUserGesture(Route route, Route? previousRoute) {
+  void didStartUserGesture(
+    Route<dynamic> route,
+    Route<dynamic>? previousRoute,
+  ) {
     super.didStartUserGesture(route, previousRoute);
-    Log.info('User started a gesture on route: ${route.settings.name}');
+    Log.debug('User started a gesture on route: ${route.settings.name}');
   }
 
   @override
   void didStopUserGesture() {
     super.didStopUserGesture();
-    Log.info('User stopped a gesture');
+    Log.debug('User stopped a gesture');
   }
 }
