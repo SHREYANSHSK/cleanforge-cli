@@ -1,0 +1,11 @@
+# Default owner for the repository
+* @SHREYANSHSK
+
+# Critical scaffolding, bundling, AST, MCP, and CI paths
+/bricks/ @SHREYANSHSK
+/lib/src/bundles/ @SHREYANSHSK
+/lib/src/mcp/ @SHREYANSHSK
+/lib/src/ast/ @SHREYANSHSK
+/.github/ @SHREYANSHSK
+/pubspec.yaml @SHREYANSHSK
+/tool/ @SHREYANSHSK

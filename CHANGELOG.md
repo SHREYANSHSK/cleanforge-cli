@@ -2,7 +2,7 @@
 
 All notable changes to the CleanForge CLI project are documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-18
 
 ### Added
 - Value equality (`==`, `hashCode`, `toString`) on `Failure`, `Success`, `Err`, and `HomeEntity` (`const` constructor + `copyWith`).

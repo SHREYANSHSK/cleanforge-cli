@@ -1,0 +1,100 @@
+name: Bug Report
+description: Report a reproducible bug in CleanForge CLI, bricks, AST injection, or MCP server.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill in as much detail as possible so we can reproduce and fix it quickly.
+
+  - type: input
+    id: summary
+    attributes:
+      label: Bug Summary
+      description: A concise one-line description of what went wrong.
+      placeholder: "e.g., `cleanforge method` fails to inject into Riverpod provider"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Component
+      description: Which command or subsystem is affected?
+      options:
+        - create
+        - feature
+        - method
+        - remove
+        - sync-rules
+        - mcp / mcp install
+        - bricks / templates
+        - docs
+        - other
+    validations:
+      required: true
+
+  - type: input
+    id: cleanforge_version
+    attributes:
+      label: CleanForge Version
+      description: Output of `cleanforge --version`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Flutter / Dart / FVM / OS Versions
+      description: List your Flutter, Dart, FVM (if used), and operating system versions.
+      placeholder: "Flutter 3.50.2 / Dart 3.14.0 / FVM / macOS 15"
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Exact Command Executed
+      description: Paste the exact `cleanforge` command that triggered the issue.
+      placeholder: "cleanforge feature auth --verbose"
+    validations:
+      required: true
+
+  - type: textarea
+    id: cleanforge_yaml
+    attributes:
+      label: cleanforge.yaml (optional)
+      description: Paste the relevant `cleanforge.yaml` configuration if applicable.
+      render: yaml
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal step-by-step instructions to reproduce the bug.
+      placeholder: |
+        1. Run `cleanforge create my_app --preset production --no-interactive`
+        2. Run `cleanforge ...`
+        3. Observe the error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Expected vs Actual Behavior
+      description: Describe what you expected to happen and what actually happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Verbose Logs / Stack Trace
+      description: Run the command with `--verbose` and paste the output here.
+      render: shell
+    validations:
+      required: false

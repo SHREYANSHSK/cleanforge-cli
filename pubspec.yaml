@@ -6,12 +6,14 @@ repository: https://github.com/SHREYANSHSK/cleanforge-cli
 issue_tracker: https://github.com/SHREYANSHSK/cleanforge-cli/issues
 
 
+
 topics:
   - cli
   - flutter
   - clean-architecture
   - code-generation
-  - mcp
+  - project-template
+
 
 environment:
   sdk: ^3.4.0

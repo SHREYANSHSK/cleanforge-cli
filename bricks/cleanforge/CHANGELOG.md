@@ -2,7 +2,7 @@
 
 All notable changes to the "cleanforge" brick will be documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-18
 
 ### Added
 - Soft-freeze migration notice in `post_gen.dart` (shown when invoked outside `cleanforge_cli`) and `README.md`.

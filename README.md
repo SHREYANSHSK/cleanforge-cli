@@ -1,5 +1,9 @@
 # CleanForge CLI (`cleanforge_cli`)
 
+[![CI](https://github.com/SHREYANSHSK/cleanforge-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/SHREYANSHSK/cleanforge-cli/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Dart SDK](https://img.shields.io/badge/Dart-%5E3.4.0-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+
 A standalone Dart CLI and native Model Context Protocol (MCP) server for **Clean Architecture Flutter** scaffolding, `package:analyzer` AST Day-2 evolution, reversible scoped auto-wiring, and synchronized AI coding agent guardrails.
 
 ---
@@ -335,6 +339,24 @@ my_app/
 3. **Architecture Guardrails**: The generated `SKILL.md` and IDE rules instruct AI agents to use `cleanforge` CLI/MCP commands for scaffolding, keep `*_page.dart` thin, extract widgets into `presentation/widgets/` or `lib/common/widgets/`, use `APIEndpoints.<name>` exclusively for API calls (updating paths only inside scoped `CLEANFORGE` markers), use `AppRoutes.<name>` constants for all navigation (e.g. `context.go(AppRoutes.products)` instead of `context.go('/products')`), and strictly reuse `Theme.of(context).textTheme` / `AppTextStyles`, `AppTheme`, `AppSizes`, `AppGaps`, `AppColors`, `AppStrings`, `AppIcons`, `AppRouter`, `Validators`, and `LocalKeys` instead of hardcoding values. Starter templates use pure Material 3 / 4pt–8pt tokens (no `flutter_screenutil`), `kDebugMode`-guarded logging, UI-free network clients normalizing `DioException` and throwing `NoInternetException`, immutable entities/failures/results with value equality, UI-free state controllers, and precompiled `Validators`. Note: `lib/common/resources/` folder paths and `AppStrings` are preserved for compatibility with existing projects and `cleanforge remove`/`method` wiring.
 
 ---
+
+## Contributing & Governance
+
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** — Local setup, brick-bundling rule, branching, Conventional Commits, and verification checklist.
+- **[Contributor Docs (`docs/`)](docs/architecture.md)** — [Architecture](docs/architecture.md), [Bricks & Bundling](docs/bricks-and-bundling.md), [Adding a Stack](docs/adding-a-stack.md), and [MCP & AI Rules](docs/mcp-and-ai-rules.md).
+- **[BENCHAMARKS.md](BENCHAMARKS.md)** — Performance benchmarks.
+- **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Contributor Covenant v2.1.
+- **[SECURITY.md](SECURITY.md)** — Supported versions and private vulnerability reporting.
+- **[SUPPORT.md](SUPPORT.md)** — Where to ask questions, report bugs, or request features.
+
+---
+## Author
+
+**Shreyansh Khandelwal**
+
+- GitHub: [@SHREYANSHSK](https://github.com/SHREYANSHSK)
+- LinkedIn: [Shreyansh Khandelwal](https://www.linkedin.com/in/shreyansh-khandelwal-383718165?utm_source=share_via&utm_content=profile&utm_medium=member_android)
+- Email: khandelwal.shreyansh.sk@gmail.com
 
 ## License
 
