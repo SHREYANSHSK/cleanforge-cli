@@ -343,7 +343,7 @@ my_app/
 ## Contributing & Governance
 
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Local setup, brick-bundling rule, branching, Conventional Commits, and verification checklist.
-- **[Contributor Docs (`docs/`)](docs/architecture.md)** — [Architecture](docs/architecture.md), [Bricks & Bundling](docs/bricks-and-bundling.md), [Adding a Stack](docs/adding-a-stack.md), and [MCP & AI Rules](docs/mcp-and-ai-rules.md).
+- **[Contributor Docs (`doc/`)](doc/architecture.md)** — [Architecture](doc/architecture.md), [Bricks & Bundling](doc/bricks-and-bundling.md), [Adding a Stack](doc/adding-a-stack.md), and [MCP & AI Rules](doc/mcp-and-ai-rules.md).
 - **[BENCHAMARKS.md](BENCHAMARKS.md)** — Performance benchmarks.
 - **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Contributor Covenant v2.1.
 - **[SECURITY.md](SECURITY.md)** — Supported versions and private vulnerability reporting.

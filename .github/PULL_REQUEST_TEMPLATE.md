@@ -21,7 +21,7 @@ Closes #
 - [ ] `dart analyze --fatal-infos` passes
 - [ ] `dart test` passes (with new/updated tests covering the change)
 - [ ] `dart run tool/verify_stacks.dart` passes (if templates, wiring, AST, or config changed)
-- [ ] `README.md`, `docs/`, or `AiRulesGenerator` updated if user-facing behavior or generated architecture changed
+- [ ] `README.md`, `doc/`, or `AiRulesGenerator` updated if user-facing behavior or generated architecture changed
 - [ ] No stray `stdout` prints added to `cleanforge mcp` execution paths
 - [ ] No secrets, tokens, or local absolute paths committed
 

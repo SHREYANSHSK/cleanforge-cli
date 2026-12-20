@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to `cleanforge_cli`! Every bug report, documentation improvement, template fix, and feature PR helps make Clean Architecture Flutter scaffolding better for everyone.
 
-Before getting started, please review our [Code of Conduct](CODE_OF_CONDUCT.md), skim the [Architecture Overview](docs/architecture.md), and browse [Good First Issues](https://github.com/SHREYANSHSK/cleanforge-cli/labels/good%20first%20issue) if you are looking for a place to start.
+Before getting started, please review our [Code of Conduct](CODE_OF_CONDUCT.md), skim the [Architecture Overview](doc/architecture.md), and browse [Good First Issues](https://github.com/SHREYANSHSK/cleanforge-cli/labels/good%20first%20issue) if you are looking for a place to start.
 
 ## Local Development Setup
 
@@ -31,7 +31,7 @@ Whenever you edit **any** file, template, `brick.yaml`, or hook inside `bricks/c
 dart run tool/build_bundles.dart
 ```
 
-This script analyzes the brick hooks, runs `mason bundle` to regenerate `lib/src/bundles/cleanforge_bundle.dart` and `lib/src/bundles/cleanforge_feature_bundle.dart`, formats them, and analyzes the generated bundles. See [Bricks & Bundling](docs/bricks-and-bundling.md) for details.
+This script analyzes the brick hooks, runs `mason bundle` to regenerate `lib/src/bundles/cleanforge_bundle.dart` and `lib/src/bundles/cleanforge_feature_bundle.dart`, formats them, and analyzes the generated bundles. See [Bricks & Bundling](doc/bricks-and-bundling.md) for details.
 
 ## Repository Layout
 
@@ -59,7 +59,7 @@ cleanforge_cli/
 │   ├── build_bundles.dart               # Compiles bricks/ into lib/src/bundles/
 │   └── verify_stacks.dart               # Verifies architecture stack matrix
 ├── test/                                # Unit & integration tests
-└── docs/                                # Contributor documentation
+└── doc/                                # Contributor documentation
 ```
 
 ## Branching & Conventional Commits
@@ -68,14 +68,14 @@ Create a focused branch from `main`:
 
 - `feat/<slug>` — new features, stacks, commands, or MCP tools
 - `fix/<slug>` — bug fixes
-- `docs/<slug>` — documentation updates
+- `doc/<slug>` — documentation updates
 - `chore/<slug>` — maintenance, tooling, or dependency updates
 
 Use **Conventional Commits** for commit messages and PR titles (enforced by `.github/workflows/pr-title.yml`):
 
 - `feat:` — new user-facing capability
 - `fix:` — bug fix
-- `docs:` — documentation-only change
+- `doc:` — documentation-only change
 - `refactor:` — code change that neither fixes a bug nor adds a feature
 - `test:` — adding or updating tests
 - `chore:` — tooling, build, or maintenance
